@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
   <style>
     :root {
       /* Varm Skandi-vinter (mjuk grädde, skogsgrönt & varm bärnsten) */
@@ -115,7 +115,7 @@
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
     body.theme-summer header { background: rgba(244, 251, 248, 0.92); }
-    .brand-row { display: flex; align-items: center; gap: 9px; }
+    .brand-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; }
     .brand-title { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
     .sync-pill {
       font-size: 11.5px; font-weight: 700; color: var(--forest);
@@ -124,6 +124,7 @@
     }
     .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--forest); }
     .user-chip {
+      flex-shrink: 0;
       font-size: 12.5px; font-weight: 700; padding: 6px 12px;
       border-radius: 14px; background: var(--surface); border: 1px solid var(--border);
       color: var(--ink); cursor: pointer;
@@ -373,7 +374,7 @@
       </div>
 
       <div class="eyebrow" style="text-align:left;">GEMENSAM HUSHÅLLSKOD</div>
-      <input type="password" id="pin-input" class="pin-input" maxlength="4" inputmode="numeric" placeholder="••••" />
+      <input type="password" id="pin-input" class="pin-input" maxlength="128" autocomplete="current-password" placeholder="Klistra in hushållskoden" style="font-size:16px;letter-spacing:1px;" />
       <button class="btn" style="width: 100%; padding: 13px;" onclick="checkPin()">🔓 Öppna vårt kök</button>
       <p id="pin-error" style="color: var(--coral); font-size: 12.5px; margin-top: 10px; display: none; font-weight: 700;">Fel kod, försök igen!</p>
     </div>
@@ -387,7 +388,7 @@
     <div class="brand-row">
       <span style="font-size:20px;">🍋</span>
       <h1 class="brand-title">Meny & Inköp</h1>
-      <span class="sync-pill"><span class="sync-dot"></span>Synkad</span>
+      <span class="sync-pill" id="sync-status" role="status" aria-live="polite">Låst</span>
     </div>
     <button class="user-chip" id="current-user-chip" onclick="cycleUser()">👩🏼 Irina</button>
   </header>
@@ -500,7 +501,7 @@
     <section id="tab-installningar" class="tab-content">
       <div class="eyebrow">ANPASSA KÖKET</div>
       <h2 class="page-heading">Inställningar</h2>
-      <p class="page-sub">Tema, kod och visningslänk för familj.</p>
+      <p class="page-sub">Tema och åtkomst för era enheter.</p>
 
       <div class="colored-box box-mint">
         <h3 class="box-title">🎨 Säsongstema</h3>
@@ -511,20 +512,10 @@
         </div>
       </div>
 
-      <div class="colored-box box-cream edit-only">
-        <h3 class="box-title">🔐 Ändra hushållskod</h3>
-        <div class="input-row" style="margin-bottom:0;">
-          <input type="text" id="new-pin-input" maxlength="4" placeholder="Ny 4-siffrig kod" />
-          <button class="btn" onclick="updatePin()">Spara</button>
-        </div>
-      </div>
-
-      <div class="colored-box box-sky">
-        <h3 class="box-title">👀 Dela "Bara titta"-länk</h3>
-        <p style="font-size: 13px; color: var(--muted); margin: 0 0 10px;">
-          Visa menyn för släkt eller vänner utan att de kan ändra något.
-        </p>
-        <button class="btn-ghost" style="width: 100%;" onclick="copyViewLink()">Kopiera visningslänk</button>
+      <div class="colored-box box-cream">
+        <h3 class="box-title">🔐 Den här enheten</h3>
+        <p>Hushållskoden sparas på den här enheten tills du loggar ut.</p>
+        <button class="btn-ghost" onclick="lockKitchen()">Logga ut på den här enheten</button>
       </div>
     </section>
   </main>
@@ -540,13 +531,81 @@
   <script>
     const SUPABASE_URL = "https://nbzueqmfjwjgeoixrvqz.supabase.co";
     const SUPABASE_KEY = "sb_publishable_VRbue7MGI5KXwg3qaMqYSg_NGyBC_WY";
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let familyCode = localStorage.getItem("matplan_family_code") || "";
+    let sharedClient;
+    function makeClient() {
+      if (!sharedClient) sharedClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+        global: { fetch: (input, options = {}) => {
+          const headers = new Headers(options.headers);
+          headers.set("x-family-code", familyCode);
+          return window.fetch(input, { ...options, headers });
+        } },
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+      });
+      return sharedClient;
+    }
+    let db = makeClient();
+    let unlocked = false;
+    let refreshPromise = null;
 
-    const urlParams = new URLSearchParams(window.location.search);
-    const isReadOnly = urlParams.get("view") === "1";
+    function setSync(text) {
+      document.getElementById("sync-status").textContent = text;
+    }
+
+    async function runQuery(query, requireRow = false) {
+      setSync("Ansluter…");
+      const requestCode = familyCode;
+      try {
+        const result = await query;
+        if (requestCode !== familyCode) throw new Error("Åtkomsten ändrades. Öppna köket igen.");
+        if (result.error) throw new Error(result.error.message);
+        if (requireRow && (!result.data || result.data.length === 0)) {
+          throw new Error("Ingen rad sparades. Uppdatera sidan och försök igen.");
+        }
+        setSync("Ansluten");
+        return result;
+      } catch (error) {
+        setSync("Kunde inte synka");
+        throw error;
+      }
+    }
+
+    window.addEventListener("unhandledrejection", event => {
+      event.preventDefault();
+      setSync("Kunde inte synka");
+      alert("Kunde inte läsa eller spara. Kontrollera anslutningen och försök igen. Dina uppgifter ligger kvar i formuläret.");
+    });
+
+    function lockKitchen() {
+      unlocked = false;
+      familyCode = "";
+      localStorage.removeItem("matplan_family_code");
+      localStorage.removeItem("matplan_unlocked");
+      db = makeClient();
+      ["recipes-container", "shopping-container", "pantry-container", "receipts-container", "standard-chips"].forEach(id => document.getElementById(id).replaceChildren());
+      document.getElementById("month-total").textContent = "—";
+      document.getElementById("pin-input").value = "";
+      document.getElementById("pin-screen").style.display = "flex";
+      setSync("Låst");
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"}[c]));
+    }
+    function escapeRecord(value) {
+      if (typeof value === "string") return escapeHTML(value);
+      if (Array.isArray(value)) return value.map(escapeRecord);
+      if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k,v]) => [k,escapeRecord(v)]));
+      return value;
+    }
+    let shoppingItems = [];
+    let pantryItems = [];
+
+    // A URL flag must never grant guest access. Every device needs the family code.
+    const isReadOnly = false;
 
     let selectedUser = localStorage.getItem("matplan_user") || "Irina";
-    let appSettings = { pin_code: "1234", season_theme: "auto" };
+    let appSettings = { season_theme: "auto" };
     let allRecipes = [];
     let currentMenuFilter = "Alla";
     let recipeViewState = {};
@@ -570,30 +629,51 @@
 
     async function init() {
       selectUser(selectedUser);
-      const { data: settings } = await db.from("app_settings").select("*").eq("id", 1).single();
-      if (settings) appSettings = settings;
-      applyTheme(appSettings.season_theme);
-
+      applyTheme("auto");
+      localStorage.removeItem("matplan_unlocked");
+      document.getElementById("pin-input").addEventListener("keydown", event => {
+        if (event.key === "Enter") checkPin();
+      });
       if (isReadOnly) {
-        document.getElementById("pin-screen").style.display = "none";
         document.getElementById("readonly-bar").style.display = "block";
         document.querySelectorAll(".edit-only").forEach(el => el.style.display = "none");
-        loadAllData();
-      } else if (localStorage.getItem("matplan_unlocked") === appSettings.pin_code) {
+      }
+      if (familyCode) await openKitchen(familyCode, true);
+    }
+
+    async function openKitchen(code, saved = false) {
+      familyCode = code;
+      db = makeClient();
+      const errorEl = document.getElementById("pin-error");
+      errorEl.style.display = "none";
+      try {
+        const { data: settings } = await runQuery(db.from("app_settings").select("id,season_theme").eq("id", 1).single());
+        appSettings = settings;
+        applyTheme(appSettings.season_theme);
+        await loadAllData();
+        localStorage.setItem("matplan_family_code", code);
+        unlocked = true;
         document.getElementById("pin-screen").style.display = "none";
-        loadAllData();
+        document.getElementById("pin-input").value = "";
+        return true;
+      } catch (error) {
+        if (saved) localStorage.removeItem("matplan_family_code");
+        familyCode = "";
+        db = makeClient();
+        errorEl.textContent = "Köket kunde inte öppnas. Kontrollera hushållskoden och anslutningen.";
+        errorEl.style.display = "block";
+        setSync("Låst");
+        return false;
       }
     }
 
-    function checkPin() {
-      const val = document.getElementById("pin-input").value.trim();
-      if (val === appSettings.pin_code) {
-        localStorage.setItem("matplan_unlocked", val);
-        document.getElementById("pin-screen").style.display = "none";
-        loadAllData();
-      } else {
-        document.getElementById("pin-error").style.display = "block";
-      }
+    async function checkPin() {
+      const button = document.querySelector("#pin-screen .btn");
+      button.disabled = true;
+      try {
+        const code = document.getElementById("pin-input").value.trim();
+        await openKitchen(code);
+      } finally { button.disabled = false; }
     }
 
     function applyTheme(theme) {
@@ -616,24 +696,10 @@
     }
 
     async function setTheme(theme) {
-      applyTheme(theme);
       if (!isReadOnly) {
-        await db.from("app_settings").update({ season_theme: theme }).eq("id", 1);
+        await runQuery(db.from("app_settings").update({ season_theme: theme }).eq("id", 1).select("id,season_theme"), true);
+        applyTheme(theme);
       }
-    }
-
-    async function updatePin() {
-      const newPin = document.getElementById("new-pin-input").value.trim();
-      if (newPin.length !== 4) return alert("Koden måste vara 4 siffror.");
-      await db.from("app_settings").update({ pin_code: newPin }).eq("id", 1);
-      localStorage.setItem("matplan_unlocked", newPin);
-      alert("Ny kod sparad!");
-    }
-
-    function copyViewLink() {
-      const link = window.location.origin + window.location.pathname + "?view=1";
-      navigator.clipboard.writeText(link);
-      alert("Visningslänk kopierad!");
     }
 
     function switchTab(tabName, btn) {
@@ -644,12 +710,17 @@
     }
 
     async function loadAllData() {
-      await Promise.all([loadRecipes(), loadShopping(), loadPantry(), loadReceipts()]);
+      if (refreshPromise) return refreshPromise;
+      refreshPromise = Promise.all([loadRecipes(), loadShopping(), loadPantry(), loadReceipts()]);
+      try {
+        await refreshPromise;
+        setSync("Uppdaterad " + new Date().toLocaleTimeString("sv-SE", {hour:"2-digit", minute:"2-digit"}));
+      } finally { refreshPromise = null; }
     }
 
     /* RECIPES */
     async function loadRecipes() {
-      const { data } = await db.from("recipes").select("*").order("created_at", { ascending: false });
+      const { data } = await runQuery(db.from("recipes").select("*").order("created_at", { ascending: false }));
       allRecipes = data || [];
       renderRecipes();
     }
@@ -683,7 +754,8 @@
         return;
       }
 
-      container.innerHTML = list.map(r => {
+      container.innerHTML = list.map(raw => {
+        const r = escapeRecord(raw);
         if (!recipeViewState[r.id]) {
           recipeViewState[r.id] = {
             methodIdx: 0,
@@ -834,7 +906,7 @@
     }
 
     async function saveNote(id, field, val) {
-      await db.from("recipes").update({ [field]: val }).eq("id", id);
+      await runQuery(db.from("recipes").update({ [field]: val }).eq("id", id).select(), true);
     }
 
     async function addRecipeIngredientsToShop(id) {
@@ -849,27 +921,28 @@
         is_standard: false,
         is_bought: false
       }));
-      await db.from("shopping_list").insert(rows);
-      loadShopping();
+      await runQuery(db.from("shopping_list").insert(rows));
+      await loadShopping();
       alert(`La till ${rows.length} varor i Handla!`);
     }
 
     async function moveToNextWeek(id) {
       if (isReadOnly) return;
-      await db.from("recipes").update({ planned_day: "Nästa vecka" }).eq("id", id);
-      loadRecipes();
+      await runQuery(db.from("recipes").update({ planned_day: "Nästa vecka" }).eq("id", id).select(), true);
+      await loadRecipes();
     }
 
     async function deleteRecipe(id) {
       if (isReadOnly) return;
-      await db.from("recipes").delete().eq("id", id);
-      loadRecipes();
+      await runQuery(db.from("recipes").delete().eq("id", id).select(), true);
+      await loadRecipes();
     }
 
     /* SHOPPING LIST */
     async function loadShopping() {
-      const { data } = await db.from("shopping_list").select("*").order("created_at", { ascending: true });
+      const { data } = await runQuery(db.from("shopping_list").select("*").order("created_at", { ascending: true }));
       const items = data || [];
+      shoppingItems = items;
       const standards = items.filter(i => i.is_standard);
       const activeItems = items.filter(i => !i.is_standard);
 
@@ -877,11 +950,11 @@
       if (!standards.length) {
         stdContainer.innerHTML = `<span style="font-size:12px;color:var(--muted);">Lägg till basvaror så syns de här som snabbknappar.</span>`;
       } else {
-        stdContainer.innerHTML = standards.map(s => `
-          <button class="chip-btn" onclick="quickAddFromStandard('${s.name.replace(/'/g, "\\'")}', '${(s.amount || "").replace(/'/g, "\\'")}', '${s.category || "Mejeri"}')">
+        stdContainer.innerHTML = standards.map(raw => { const s = escapeRecord(raw); return `
+          <button class="chip-btn" onclick="quickAddStandardById('${s.id}')">
             + ${s.name}
           </button>
-        `).join("");
+        `; }).join("");
       }
 
       const container = document.getElementById("shopping-container");
@@ -907,7 +980,8 @@
       `;
     }
 
-    function renderShopRow(i) {
+    function renderShopRow(raw) {
+      const i = escapeRecord(raw);
       return `
         <div class="soft-list-row ${i.is_bought ? "bought-row" : ""}">
           <div style="display:flex; align-items:center; gap:11px; flex:1; cursor:pointer;"
@@ -927,47 +1001,56 @@
       const name = document.getElementById("new-shop-name").value.trim();
       const amount = document.getElementById("new-shop-amount").value.trim();
       if (!name) return;
-      await db.from("shopping_list").insert([{ name, amount }]);
+      await runQuery(db.from("shopping_list").insert([{ name, amount }]));
       document.getElementById("new-shop-name").value = "";
       document.getElementById("new-shop-amount").value = "";
-      loadShopping();
+      await loadShopping();
     }
 
+    async function quickAddStandardById(id) {
+      const item = shoppingItems.find(i => i.id === id);
+      if (item) await quickAddFromStandard(item.name, item.amount, item.category);
+    }
+    async function buyMoreById(id) {
+      const item = pantryItems.find(i => i.id === id);
+      if (item) await buyMoreFromPantry(item.name, item.amount);
+    }
     async function quickAddFromStandard(name, amount, category) {
       if (isReadOnly) return;
-      await db.from("shopping_list").insert([{ name, amount, category, is_standard: false }]);
-      loadShopping();
+      await runQuery(db.from("shopping_list").insert([{ name, amount, category, is_standard: false }]));
+      await loadShopping();
     }
 
     async function toggleBought(id, state) {
-      await db.from("shopping_list").update({ is_bought: state }).eq("id", id);
-      loadShopping();
+      await runQuery(db.from("shopping_list").update({ is_bought: state }).eq("id", id).select(), true);
+      await loadShopping();
     }
 
     async function moveBoughtToPantry() {
-      const { data } = await db.from("shopping_list").select("*").eq("is_bought", true).eq("is_standard", false);
+      const { data } = await runQuery(db.from("shopping_list").select("*").eq("is_bought", true).eq("is_standard", false));
       if (!data || !data.length) return;
       const pantryRows = data.map(d => ({ name: d.name, amount: d.amount || "Finns hemma", location: "Kyl" }));
-      await db.from("pantry").insert(pantryRows);
-      await db.from("shopping_list").delete().eq("is_bought", true).eq("is_standard", false);
-      loadShopping();
-      loadPantry();
+      await runQuery(db.from("pantry").insert(pantryRows));
+      await runQuery(db.from("shopping_list").delete().eq("is_bought", true).eq("is_standard", false));
+      await loadShopping();
+      await loadPantry();
     }
 
     async function clearBought() {
-      await db.from("shopping_list").delete().eq("is_bought", true).eq("is_standard", false);
-      loadShopping();
+      await runQuery(db.from("shopping_list").delete().eq("is_bought", true).eq("is_standard", false));
+      await loadShopping();
     }
 
     async function deleteShopItem(id) {
-      await db.from("shopping_list").delete().eq("id", id);
-      loadShopping();
+      await runQuery(db.from("shopping_list").delete().eq("id", id).select(), true);
+      await loadShopping();
     }
 
     /* PANTRY */
     async function loadPantry() {
-      const { data } = await db.from("pantry").select("*").order("updated_at", { ascending: false });
-      const items = data || [];
+      const { data } = await runQuery(db.from("pantry").select("*").order("updated_at", { ascending: false }));
+      pantryItems = data || [];
+      const items = escapeRecord(pantryItems);
       const container = document.getElementById("pantry-container");
 
       if (!items.length) {
@@ -996,7 +1079,7 @@
                   ${isReadOnly ? "" : `
                     <div style="margin-top:8px; display:flex; gap:5px;">
                       <button class="btn-coral" style="padding:4px 8px; font-size:11px;"
-                        onclick="buyMoreFromPantry('${p.name.replace(/'/g, "\\'")}', '${(p.amount || "").replace(/'/g, "\\'")}')">+ Köp</button>
+                        onclick="buyMoreById('${p.id}')">+ Köp</button>
                       <button class="btn-ghost" style="padding:4px 8px; font-size:11px;"
                         onclick="deletePantryItem('${p.id}')">Slut</button>
                     </div>
@@ -1014,25 +1097,25 @@
       const amount = document.getElementById("new-pantry-amount").value.trim();
       const location = document.getElementById("new-pantry-loc").value;
       if (!name) return;
-      await db.from("pantry").insert([{ name, amount, location }]);
+      await runQuery(db.from("pantry").insert([{ name, amount, location }]));
       document.getElementById("new-pantry-name").value = "";
       document.getElementById("new-pantry-amount").value = "";
-      loadPantry();
+      await loadPantry();
     }
 
     async function buyMoreFromPantry(name, amount) {
-      await db.from("shopping_list").insert([{ name, amount, category: "Övrigt", is_standard: false, is_bought: false }]);
+      await runQuery(db.from("shopping_list").insert([{ name, amount, category: "Övrigt", is_standard: false, is_bought: false }]));
       alert(`"${name}" tillagd i Handla!`);
     }
 
     async function deletePantryItem(id) {
-      await db.from("pantry").delete().eq("id", id);
-      loadPantry();
+      await runQuery(db.from("pantry").delete().eq("id", id).select(), true);
+      await loadPantry();
     }
 
     /* RECEIPTS */
     async function loadReceipts() {
-      const { data } = await db.from("receipts").select("*").order("receipt_date", { ascending: false });
+      const { data } = await runQuery(db.from("receipts").select("*").order("receipt_date", { ascending: false }));
       const list = data || [];
       const now = new Date();
       const monthSum = list
@@ -1049,26 +1132,30 @@
         container.innerHTML = `<div class="empty-state">🧾 Inga kvitton sparade denna månad än.</div>`;
         return;
       }
-      container.innerHTML = `<div class="colored-box box-cream">` + list.map(r => `
+      container.innerHTML = `<div class="colored-box box-cream">` + list.map(raw => { const r = escapeRecord(raw); return `
         <div class="soft-list-row">
           <div>
             <div style="font-weight:800; font-size:14.5px;">${r.store} — ${r.total_amount} kr</div>
             <div style="font-size:12px; color:var(--muted);">${r.receipt_date} ${r.items_summary ? `• ${r.items_summary}` : ""}</div>
           </div>
         </div>
-      `).join("") + `</div>`;
+      `; }).join("") + `</div>`;
     }
 
     async function addQuickReceipt() {
       const store = document.getElementById("quick-store").value;
       const total_amount = parseFloat(document.getElementById("quick-amount").value);
-      if (!total_amount) return;
-      await db.from("receipts").insert([{ store, total_amount }]);
+      if (!Number.isFinite(total_amount) || total_amount <= 0) return alert("Ange en summa större än 0 kr.");
+      await runQuery(db.from("receipts").insert([{ store, total_amount }]));
       document.getElementById("quick-amount").value = "";
-      loadReceipts();
+      await loadReceipts();
       alert("Kvitto sparat!");
     }
 
+    window.addEventListener("focus", () => { if (unlocked) loadAllData(); });
+    document.addEventListener("visibilitychange", () => {
+      if (unlocked && document.visibilityState === "visible") loadAllData();
+    });
     init();
   </script>
 </body>
