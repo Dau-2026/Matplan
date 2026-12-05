@@ -27,7 +27,7 @@ function session(user, savedCode) {
   w.alerts = []; w.alert = value => w.alerts.push(value);
   w.localStorage.setItem('matplan_user', user);
   if (savedCode) w.localStorage.setItem('matplan_family_code', savedCode);
-  w.eval(sdk); w.eval(script+'\n'+fs.readFileSync(path.join(__dirname,'../calendar.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'../app.js'),'utf8'));
+  w.eval(sdk); w.eval(script+'\n'+fs.readFileSync(path.join(__dirname,'../calendar.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'../app.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'../ux.js'),'utf8'));
   return w;
 }
 (async () => {
@@ -59,6 +59,13 @@ function session(user, savedCode) {
     await b.toggleBought(bought.id,true); await a.loadShopping();
     assert.ok(a.document.querySelector('.bought-row').textContent.includes(prefix));
     await a.toggleBought(bought.id,false);
+    await api('shopping_list',{method:'POST',body:{name:bought.name,amount:bought.amount}});
+    await a.loadShopping();
+    assert.equal([...a.document.querySelectorAll('.shopping-text')].filter(e=>e.textContent.includes(prefix)).length,1);
+    await a.toggleBoughtGroup(bought.id,true);
+    assert.equal([...a.document.querySelectorAll('.mini-tile-title')].filter(e=>e.textContent.includes(prefix)).length,1);
+    await a.toggleBoughtGroup(bought.id,false);
+    console.log('PASS: duplicate names grouped in shopping and pantry, group purchase/undo');
     console.log('PASS: shared shopping writes, purchase/undo, safe text rendering');
 
     a.document.getElementById('new-pantry-name').value = prefix;

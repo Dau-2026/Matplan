@@ -23,10 +23,10 @@ async function ok(table,method,body,query){const r=await api(table,method,body,q
  const patrik=boxes.find(x=>x.owner==='Patrik');await ok('rpc/change_ready_food','POST',{p_id:patrik.id,p_quantity:2,p_location:'Kyl',p_action:'eat'});
  assert.ok((await api('rpc/change_ready_food','POST',{p_id:patrik.id,p_quantity:2,p_location:'Kyl',p_action:'eat'})).status>=400);
  console.log('PASS: cooking saved once, stock decremented once, owner boxes, freeze/thaw conserves portions, stale update rejected');
- const event=(await ok('calendar_events','POST',{title:prefix,owner:'Patrik',start_date:'2026-12-07',end_date:'2026-12-07',all_day:false,start_time:'09:00',end_time:'10:00',repeat:'weekly'}))[0];ids.event=event.id;
+ const event=(await ok('calendar_events','POST',{title:prefix,owner:'Patrik',start_date:'2026-12-07',end_date:'2026-12-07',all_day:false,start_time:'09:00',end_time:'10:00',repeat:'weekly',repeat_weekdays:[2,4,5]}))[0];ids.event=event.id;
  const replacement={title:prefix+' flyttat',owner:'Patrik',start_date:'2026-12-15',end_date:'2026-12-15',all_day:false,start_time:'11:00',end_time:'12:00',note:'Test'};
  const exception=await ok('rpc/replace_calendar_occurrence','POST',{p_event:event.id,p_version:event.updated_at,p_day:'2026-12-14',p_replacement:replacement});ids.exception=exception;
- const changed=(await ok('calendar_events','GET',undefined,'?id=eq.'+event.id))[0];assert.ok(changed.excluded_dates.includes('2026-12-14'));assert.ok(changed.updated_at!==event.updated_at);
+ const changed=(await ok('calendar_events','GET',undefined,'?id=eq.'+event.id))[0];assert.deepEqual(changed.repeat_weekdays,[2,4,5]);assert.ok(changed.excluded_dates.includes('2026-12-14'));assert.ok(changed.updated_at!==event.updated_at);
  assert.ok((await api('rpc/replace_calendar_occurrence','POST',{p_event:event.id,p_version:event.updated_at,p_day:'2026-12-21',p_replacement:replacement})).status>=400);
  console.log('PASS: recurring calendar save, one-occurrence edit atomic, parallel-edit conflict rejected');
  }finally{

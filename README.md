@@ -50,3 +50,15 @@ Generated meal illustrations have been removed from the current site at the user
 The welcome panel and daily quote are compact and centered, with four native SVG seasonal scenes used for the page and panel backgrounds.
 
 `family-portraits.sql` adds the RLS-protected `family_profiles` table. Mer → Era fotografier lets each household member choose a real JPEG/PNG/WebP photo. The browser center-crops/resizes it to 256 px and saves a JPEG data URL to the private household table; portraits are never published as GitHub assets. The database limits size and rejects active SVG/HTML. Images can be removed in settings. `tests/portraits.cjs` checks save/re-read, unauthenticated denial and rejection of unsupported formats, restoring the original value conditionally.
+
+## Calendar and clarity update
+
+`ux.js` adds a numeric HH:MM input (also accepts 1910), automatic end-date correction, weekday sets for a weekly series and shared per-person colors. `calendar-weekdays-colors.sql` adds the weekday array and RLS-protected calendar color settings. Existing single-weekday series remain compatible.
+
+`archive-trial-stock.sql` records the user's explicit confirmation that the current shopping/stock entries were trials. They are archived rather than deleted; real calendar entries and portraits are preserved. Future household stock is not populated from old chat memories.
+
+Shopping/stock rows are grouped for display without deleting contributions. Manual entry is below the list. The former destructive-looking hide action is now a read-only purchase history with an explicit restore action. Explanation text can be dismissed and re-enabled. Yogurt has a dedicated cup icon. Small original Swedish phrases and two verified traditional expressions are distributed as expandable discoveries; no celebrity authorship is invented.
+
+All four themes now set a complete palette, including cards/buttons/surfaces, with illustrated page backgrounds. The calendar is placed before counters on Idag. Theme changes update both the stored setting and the local state.
+
+The user now permits generated meal previews as a fallback, visibly labelled `AI-bild · inte ett foto` on cards and thumbnails. Two prior generated assets are reused under `ai-` filenames. This supersedes the earlier prohibition, while preserving preference for verified source photographs. Existing seed recipes remain labelled unreviewed drafts.

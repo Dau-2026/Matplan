@@ -26,7 +26,7 @@
   if(day<event.start_date || (event.repeat_until && day>event.repeat_until))return false;
   if((event.excluded_dates||[]).includes(day))return false;
   const n=days(event.start_date,day),a=date(event.start_date),b=date(day);
-  return event.repeat==='none'?day===event.start_date:event.repeat==='daily'?true:event.repeat==='weekly'?n%7===0:event.repeat==='monthly'?a.getDate()===b.getDate():event.repeat==='yearly'?a.getMonth()===b.getMonth()&&a.getDate()===b.getDate():false;
+  return event.repeat==='none'?day===event.start_date:event.repeat==='daily'?true:event.repeat==='weekly'?(event.repeat_weekdays?.length?event.repeat_weekdays.includes(b.getDay()):n%7===0):event.repeat==='monthly'?a.getDate()===b.getDate():event.repeat==='yearly'?a.getMonth()===b.getMonth()&&a.getDate()===b.getDate():false;
  }
  function occurrences(events,from,to){const out=[];for(const e of events){const span=days(e.start_date,e.end_date);let begin=add(from,-span);if(begin<e.start_date)begin=e.start_date;for(let d=begin;d<=to;d=add(d,1)){if(occurs(e,d))out.push({...e,occurrence_date:d,occurrence_end:add(d,span)});}}return out.sort((a,b)=>a.occurrence_date.localeCompare(b.occurrence_date)||String(a.start_time||'').localeCompare(String(b.start_time||'')))}
  const api={date,key,add,days,monday,week,easter,holidays,occurs,occurrences};root.Calendar=api;if(typeof module!=='undefined')module.exports=api;
