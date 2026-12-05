@@ -42,3 +42,11 @@ Apply schema files in order: `family-access.sql`, `household-workflow.sql`, `wor
 Additional checks: `node tests/calendar.cjs` and `MATPLAN_CODE_FILE=/private/path/to/code node tests/workflow.cjs`. The workflow test checks real transactional stock transfer/undo, idempotent cooking, stock deductions, preservation of portions across freeze/thaw, calendar exceptions and stale-update rejection. All test rows are removed.
 
 Remaining product work includes: full weekly meal planning and structured ingredient aliases, receipt editing/photo import, names-day data, per-person favorites/ratings and richer recipe-specific preparation instructions. Existing recipes have not been independently cooking-tested. Do not treat this update as completing every master requirement.
+
+## Photo provenance and layout correction
+
+Generated meal illustrations have been removed from the current site at the user's request. The two seed recipes have no source URL and are now explicitly labelled unreviewed drafts. No unrelated source photo is substituted. Recipe changes require discussion before publication. Source ratings and preparation comments must be checked before recommending a recipe; a rating does not validate an adaptation.
+
+The welcome panel and daily quote are compact and centered, with four native SVG seasonal scenes used for the page and panel backgrounds.
+
+`family-portraits.sql` adds the RLS-protected `family_profiles` table. Mer → Era fotografier lets each household member choose a real JPEG/PNG/WebP photo. The browser center-crops/resizes it to 256 px and saves a JPEG data URL to the private household table; portraits are never published as GitHub assets. The database limits size and rejects active SVG/HTML. Images can be removed in settings. `tests/portraits.cjs` checks save/re-read, unauthenticated denial and rejection of unsupported formats, restoring the original value conditionally.
