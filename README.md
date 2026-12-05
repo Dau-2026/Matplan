@@ -62,3 +62,15 @@ Shopping/stock rows are grouped for display without deleting contributions. Manu
 All four themes now set a complete palette, including cards/buttons/surfaces, with illustrated page backgrounds. The calendar is placed before counters on Idag. Theme changes update both the stored setting and the local state.
 
 The user now permits generated meal previews as a fallback, visibly labelled `AI-bild · inte ett foto` on cards and thumbnails. Two prior generated assets are reused under `ai-` filenames. This supersedes the earlier prohibition, while preserving preference for verified source photographs. Existing seed recipes remain labelled unreviewed drafts.
+
+## Food playground and real household data
+
+The food UI defaults to `Prova mat & inköp`: twenty sample products and two explicitly unreviewed recipe templates. `demo-store.js` implements a local food-only store; `experience.js` routes only food tables and the two cooking RPCs to it. Authentication, calendar events, portraits, colors and application settings always use the real Supabase client. Demo receipts and cooking runs never reach the live API. Reset only resets local examples. Switching to real food does not copy examples into production.
+
+`mark-food-as-trial.sql` classifies prior food interactions with `is_demo=true`; calendar/photos remain untouched. Real food queries explicitly filter this flag. `inherit-trial-status.sql` propagates it to stock and cooked portions, including actions from older clients. Do not treat retained trial rows as real household history.
+
+Collapsing a help text now leaves an in-place `Visa förklaring` control. Legacy hidden explanations migrate to this collapsed state. Theme selection previews a season for the session; Auto is the default on reopening. Calendar view controls are on the left, Idag on the right. Known literary quotations have author/work/source metadata and explicitly labelled original Swedish translations; own kitchen sayings remain distinct. The `fil`/`kycklingfilé` collision is fixed and dairy icons differ.
+
+`node tests/demo-store.cjs` checks the local store independently. The mobile browser checks also watch outgoing food writes: testing examples must generate none. Real connection tests explicitly select real mode and create/delete their own recipe fixture rather than changing a household recipe.
+
+Phone backgrounds use separate narrow repeating SVG patterns, so seasonal leaves/trees are not cropped off by landscape `cover` scaling. The welcome panel uses its own landscape scene. Viewport checks cover a 390 px phone width.

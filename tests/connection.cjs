@@ -26,13 +26,14 @@ function session(user, savedCode) {
   for (const name of ['fetch','Headers','Request','Response','AbortController','TextEncoder','TextDecoder','WebSocket']) w[name] = globalThis[name];
   w.alerts = []; w.alert = value => w.alerts.push(value);
   w.localStorage.setItem('matplan_user', user);
+  w.localStorage.setItem('matplan_food_mode', 'real');
   if (savedCode) w.localStorage.setItem('matplan_family_code', savedCode);
-  w.eval(sdk); w.eval(script+'\n'+fs.readFileSync(path.join(__dirname,'../calendar.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'../app.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'../ux.js'),'utf8'));
+  w.eval(sdk); w.eval(script+'\n'+fs.readFileSync(path.join(__dirname,'../calendar.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'../app.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'../ux.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'../demo-store.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'../experience.js'),'utf8'));
   return w;
 }
 (async () => {
   const a = session('Irina'), b = session('Patrik');
-  const snapshots = await api('recipes', {query:'?select=id,irina_note,patrik_note&limit=1'});
+  const snapshots = await api('recipes', {method:'POST',body:{title:prefix,portions:2,planned_portions:2,irina_note:null,patrik_note:null}});
   const original = snapshots.data[0];
   try {
     for (const table of ['recipes','shopping_list','pantry','receipts']) {
@@ -47,7 +48,7 @@ function session(user, savedCode) {
     assert.notEqual(a.document.getElementById('pin-screen').style.display, 'none');
     assert.equal(await a.openKitchen(code), true);
     assert.equal(await b.openKitchen(code), true);
-    assert.ok(a.document.querySelectorAll('.recipe-title').length >= 2);
+    assert.ok(a.document.querySelectorAll('.recipe-title').length >= 1);
     console.log('PASS: locked tables, denied writes, hidden PIN, wrong/right code, two sessions');
 
     a.document.getElementById('new-shop-name').value = prefix + ' <img src=x onerror=alert(1)>';
@@ -101,13 +102,13 @@ function session(user, savedCode) {
     assert.equal(a.document.getElementById('sync-status').textContent,'Kunde inte synka');
     console.log('PASS: remembered access, reopen, logout, network failure preserves form');
   } finally {
-    await api('recipes',{method:'PATCH',query:'?id=eq.'+original.id,body:{irina_note:original.irina_note,patrik_note:original.patrik_note}});
+    await api('recipes',{method:'DELETE',query:'?id=eq.'+original.id});
     for (const table of ['shopping_list','pantry']) {
       const r=await api(table,{method:'DELETE',query:'?name=like.'+encodeURIComponent(prefix+'*')});
       assert.equal(r.status,200);
     }
     await api('receipts',{method:'DELETE',query:'?store=eq.'+encodeURIComponent(prefix)});
     a.close(); b.close();
-    console.log('Test data removed; original reviews restored.');
+    console.log('Test data removed; test recipe removed.');
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });

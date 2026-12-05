@@ -5,18 +5,18 @@ async function api(table,method='GET',body,query='',family=code){const r=await f
 async function ok(table,method,body,query){const r=await api(table,method,body,query);assert.ok(r.status<300,JSON.stringify(r));return r.data;}
 (async()=>{try{
  for(const table of ['cooking_runs','ready_food','calendar_events']){assert.deepEqual((await api(table,'GET',undefined,'','')).data,[])}
- const shop=(await ok('shopping_list','POST',{name:prefix+' potatis',amount:'≈ 1 kg',quantity:1000,unit:'g',storage_location:'Skafferi'}))[0];ids.shop=shop.id;
+ const shop=(await ok('shopping_list','POST',{name:prefix+' potatis',amount:'≈ 1 kg',quantity:1000,unit:'g',storage_location:'Skafferi',is_demo:true}))[0];ids.shop=shop.id;
  await ok('shopping_list','PATCH',{is_bought:true},'?id=eq.'+shop.id);await ok('shopping_list','PATCH',{is_bought:true},'?id=eq.'+shop.id);
- let pantry=await ok('pantry','GET',undefined,'?source_shopping_id=eq.'+shop.id);assert.equal(pantry.length,1);assert.equal(pantry[0].location,'Skafferi');
+ let pantry=await ok('pantry','GET',undefined,'?source_shopping_id=eq.'+shop.id);assert.equal(pantry.length,1);assert.equal(pantry[0].location,'Skafferi');assert.equal(pantry[0].is_demo,true);
  await ok('shopping_list','PATCH',{is_bought:false},'?id=eq.'+shop.id);assert.equal((await ok('pantry','GET',undefined,'?source_shopping_id=eq.'+shop.id)).length,0);
  await ok('shopping_list','PATCH',{is_bought:true},'?id=eq.'+shop.id);pantry=await ok('pantry','GET',undefined,'?source_shopping_id=eq.'+shop.id);ids.pantry=pantry[0].id;
  console.log('PASS: purchase/undo/repeat is atomic, no duplicated stock, correct storage');
- const recipe=(await ok('recipes','POST',{title:prefix,portions:2,planned_portions:5,ingredients:[{name:prefix+' potatis',amount:'400 g'}]}))[0];ids.recipe=recipe.id;
+ const recipe=(await ok('recipes','POST',{title:prefix,portions:2,planned_portions:5,is_demo:true,ingredients:[{name:prefix+' potatis',amount:'400 g'}]}))[0];ids.recipe=recipe.id;
  const args={p_recipe:recipe.id,p_actor:'Irina',p_enough:null,p_boxes:[{owner:'Irina',location:'Kyl',quantity:1},{owner:'Patrik',location:'Kyl',quantity:2}],p_usage:[{id:ids.pantry,quantity:400,unit:'g'}]};
- const run=await ok('rpc/finish_cooking','POST',args);ids.run=run;
+ const run=await ok('rpc/finish_cooking','POST',args);ids.run=run;assert.equal((await ok('cooking_runs','GET',undefined,'?id=eq.'+run))[0].is_demo,true);
  assert.equal(await ok('rpc/finish_cooking','POST',args),run);
  assert.equal((await ok('pantry','GET',undefined,'?id=eq.'+ids.pantry))[0].quantity,600);
- let boxes=await ok('ready_food','GET',undefined,'?run_id=eq.'+run);assert.equal(boxes.length,2);assert.equal(boxes.reduce((n,x)=>n+x.quantity,0),3);
+ let boxes=await ok('ready_food','GET',undefined,'?run_id=eq.'+run);assert.equal(boxes.length,2);assert.ok(boxes.every(b=>b.is_demo));assert.equal(boxes.reduce((n,x)=>n+x.quantity,0),3);
  const irina=boxes.find(x=>x.owner==='Irina');await ok('rpc/change_ready_food','POST',{p_id:irina.id,p_quantity:1,p_location:'Kyl',p_action:'move'});
  boxes=await ok('ready_food','GET',undefined,'?run_id=eq.'+run);assert.equal(boxes.reduce((n,x)=>n+x.quantity,0),3);
  const frozen=boxes.find(x=>x.owner==='Irina'&&x.location==='Frys');await ok('rpc/change_ready_food','POST',{p_id:frozen.id,p_quantity:1,p_location:'Frys',p_action:'move'});
