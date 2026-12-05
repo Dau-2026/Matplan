@@ -23,3 +23,22 @@ NODE_USE_ENV_PROXY=1 MATPLAN_SDK_FILE=/path/to/supabase.js MATPLAN_CODE_FILE=/pr
 ```
 
 The current shopping-to-pantry transfer remains a separate manual action. Automatic, atomic transfer and the other product requirements are separate work; a successful connection test does not mark them implemented.
+
+## Household workflow update — 2026-12-05
+
+The existing entry screen/client is extended by `app.js`, `app.css` and the civil-date module `calendar.js`.
+
+- Idag: seasonal scene, rotating Swedish kitchen joke, today's shared plans, shopping count and cooked portions in the fridge. Four manual themes plus automatic season selection.
+- Two recipe-matched illustrative images generated for the existing chicken/sweet-potato and salmon/asparagus recipes. Images are labelled Illustrationsbild; they do not prove a recipe was tested.
+- One persisted total portion count per recipe. Ingredients and recipe-generated unpurchased shopping rows scale from the original recipe portion count; existing manual and purchased rows are preserved.
+- Bought items create a separate linked pantry lot inside the same database transaction. A repeated check does not duplicate it. Undo removes only the linked lot. Purchased-item edits happen in Hemma. Edited pantry entries become independent of the purchase record.
+- Tillagat saves a cooking run once, optional remaining portions per person/storage and approximate stock usage. Unknown amounts stay unknown and are flagged for correction. Freeze/thaw moves quantities transactionally; conflicting edits are rejected.
+- Shared calendar: day/week/month, all-day/timed/multi-day events, daily/weekly/monthly/yearly series, end dates, series edits and atomic single-occurrence exceptions. Date/time inputs are Swedish civil time. Monthly day-31 recurrences skip months without that date.
+- Public holidays are calculated from SFS 1989:253, including Sundays. Swedish traditions/selected theme days and all four Advent Sundays are separately labelled. These are not a claim that every possible unofficial theme day is included.
+- Exact duplicate recipe/regular-shopping seed records are archived, not deleted. Separately entered active shopping rows remain intact.
+
+Apply schema files in order: `family-access.sql`, `household-workflow.sql`, `workflow-actions.sql`. They document applied one-time migrations; do not replay them on the live database.
+
+Additional checks: `node tests/calendar.cjs` and `MATPLAN_CODE_FILE=/private/path/to/code node tests/workflow.cjs`. The workflow test checks real transactional stock transfer/undo, idempotent cooking, stock deductions, preservation of portions across freeze/thaw, calendar exceptions and stale-update rejection. All test rows are removed.
+
+Remaining product work includes: full weekly meal planning and structured ingredient aliases, receipt editing/photo import, names-day data, per-person favorites/ratings and richer recipe-specific preparation instructions. Existing recipes have not been independently cooking-tested. Do not treat this update as completing every master requirement.
