@@ -5,298 +5,442 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="theme-color" content="#FAF7F2" id="theme-meta" />
-  <title>Vår Matplan</title>
+  <meta name="theme-color" content="#FAF8F5" id="theme-meta" />
+  <title>Meny & Inköp • Vårt kök</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      /* Vinter / Mysig Skandi (Default) */
-      --bg: #FAF7F2;
+      /* Varm Skandi-vinter (mjuk grädde, skogsgrönt & varm bärnsten) */
+      --bg: #FAF8F5;
       --surface: #FFFFFF;
-      --surface-soft: #F3ECE2;
-      --text: #23201D;
-      --text-muted: #786E65;
-      --accent: #C85A32;
-      --accent-soft: #FCECE6;
-      --green: #3A6B54;
-      --green-soft: #E6F2EC;
-      --border: #E8DFD5;
-      --shadow: 0 4px 16px rgba(35, 32, 29, 0.06);
-      --season-badge: "🕯️ Mysig vintermeny";
+      --warm-cream: #FFF7E6;
+      --mint-soft: #E5F4EE;
+      --peach-soft: #FDECE6;
+      --sky-soft: #E8F3FC;
+      --lavender-soft: #F2ECFC;
+      --ink: #1A2421;
+      --muted: #68736E;
+      --forest: #0F8A65;
+      --forest-dark: #0A684C;
+      --coral: #E06A4B;
+      --border: #EAE4DC;
+      --shadow: 0 8px 24px rgba(26, 36, 33, 0.05);
     }
 
     body.theme-summer {
-      /* Sommar / Ljus Skandi */
-      --bg: #F5F9F7;
+      /* Ljus Skandi-sommar (solig morgonluft, klar mynta & mjuk persika) */
+      --bg: #F4FBF8;
       --surface: #FFFFFF;
-      --surface-soft: #E8F2EE;
-      --text: #1B2B26;
-      --text-muted: #5F756E;
-      --accent: #2A8C6E;
-      --accent-soft: #E1F5EE;
-      --green: #2A8C6E;
-      --green-soft: #E1F5EE;
-      --border: #D6E6E0;
-      --shadow: 0 4px 16px rgba(27, 43, 38, 0.06);
-      --season-badge: "🌿 Fräsch sommarmeny";
+      --warm-cream: #FFF8E2;
+      --mint-soft: #DCF6EC;
+      --peach-soft: #FFEAE2;
+      --sky-soft: #E3F4FD;
+      --lavender-soft: #EFEBFD;
+      --ink: #152622;
+      --muted: #557069;
+      --forest: #12946E;
+      --forest-dark: #0B7053;
+      --coral: #F06D4E;
+      --border: #D9ECE5;
+      --shadow: 0 8px 24px rgba(18, 52, 44, 0.06);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg);
-      color: var(--text);
-      padding-bottom: 90px;
-      transition: background 0.3s ease;
+      color: var(--ink);
+      padding-bottom: 96px;
+      transition: background 0.35s ease, color 0.35s ease;
     }
 
-    /* PIN Screen */
+    h1, h2, h3, .serif {
+      font-family: "Fraunces", Georgia, serif;
+    }
+
+    /* PIN / Welcome Screen */
     #pin-screen {
       position: fixed; inset: 0; z-index: 999;
-      background: var(--bg);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 24px; text-align: center;
+      background: linear-gradient(180deg, var(--bg) 0%, var(--mint-soft) 100%);
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
     }
     .pin-card {
-      background: var(--surface); padding: 32px 24px; border-radius: 24px;
-      box-shadow: var(--shadow); border: 1px solid var(--border);
-      width: 100%; max-width: 340px;
+      background: var(--surface);
+      padding: 32px 24px;
+      border-radius: 28px;
+      box-shadow: 0 16px 40px rgba(20, 35, 30, 0.1);
+      border: 1px solid var(--border);
+      width: 100%; max-width: 370px;
+      text-align: center;
+    }
+    .app-emblem {
+      width: 58px; height: 58px; margin: 0 auto 14px;
+      border-radius: 18px; background: var(--forest); color: #FFF;
+      display: flex; align-items: center; justify-content: center; font-size: 28px;
+      box-shadow: 0 8px 18px rgba(15, 138, 101, 0.25);
+    }
+    .who-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 18px;
+    }
+    .who-btn {
+      padding: 11px 12px; border-radius: 16px;
+      border: 1.5px solid var(--border); background: var(--surface);
+      font-weight: 700; font-size: 14px; color: var(--ink); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .who-btn.active {
+      border-color: var(--forest); background: var(--mint-soft); color: var(--forest-dark);
     }
     .pin-input {
-      font-size: 28px; letter-spacing: 10px; text-align: center;
-      width: 180px; padding: 12px; border-radius: 14px;
-      border: 2px solid var(--border); background: var(--bg); color: var(--text);
-      margin: 16px 0; outline: none;
+      font-size: 26px; letter-spacing: 12px; text-align: center;
+      width: 100%; padding: 12px; border-radius: 16px;
+      border: 1.5px solid var(--border); background: var(--bg); color: var(--ink);
+      margin: 8px 0 14px; outline: none; font-weight: 700;
     }
-    .pin-input:focus { border-color: var(--accent); }
+    .pin-input:focus { border-color: var(--forest); }
 
-    /* Header */
+    /* Top Header */
     header {
       position: sticky; top: 0; z-index: 50;
-      background: rgba(250, 247, 242, 0.9);
-      backdrop-filter: blur(10px);
-      padding: 14px 18px;
+      background: rgba(250, 248, 245, 0.92);
+      backdrop-filter: blur(12px);
+      padding: 12px 18px;
       border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    body.theme-summer header { background: rgba(244, 251, 248, 0.92); }
+    .brand-row { display: flex; align-items: center; gap: 9px; }
+    .brand-title { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+    .sync-pill {
+      font-size: 11.5px; font-weight: 700; color: var(--forest);
+      background: var(--mint-soft); padding: 4px 10px; border-radius: 99px;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--forest); }
+    .user-chip {
+      font-size: 12.5px; font-weight: 700; padding: 6px 12px;
+      border-radius: 14px; background: var(--surface); border: 1px solid var(--border);
+      color: var(--ink); cursor: pointer;
+    }
+
+    .season-strip {
+      background: var(--warm-cream);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 18px;
+      font-size: 12px; font-weight: 600; color: var(--muted);
       display: flex; justify-content: space-between; align-items: center;
     }
-    body.theme-summer header { background: rgba(245, 249, 247, 0.9); }
-    header h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
-    .season-pill {
-      font-size: 12px; font-weight: 600; padding: 5px 10px;
-      border-radius: 99px; background: var(--surface-soft); color: var(--text-muted);
-    }
+
     .readonly-banner {
-      background: #FFF3CD; color: #664D03; font-size: 12px; font-weight: 600;
-      text-align: center; padding: 6px; border-bottom: 1px solid #FFECB5;
+      background: var(--warm-cream); color: #6B4E16; font-size: 12px; font-weight: 700;
+      text-align: center; padding: 7px; border-bottom: 1px solid var(--border);
     }
 
-    /* Main Container */
-    main { max-width: 640px; margin: 0 auto; padding: 16px; }
-    .tab-content { display: none; }
-    .tab-content.active { display: block; animation: fadeIn 0.2s ease; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    /* Main */
+    main { max-width: 680px; margin: 0 auto; padding: 16px; }
+    .eyebrow {
+      font-size: 11px; font-weight: 800; letter-spacing: 0.9px;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 4px;
+    }
+    .page-heading { margin: 0 0 4px; font-size: 28px; font-weight: 700; line-height: 1.15; }
+    .page-sub { margin: 0 0 16px; font-size: 13.5px; color: var(--muted); }
 
-    /* Filter Pills */
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: softAppear 0.22s ease; }
+    @keyframes softAppear { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Pills */
     .filter-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 8px; }
     .pill {
-      border: 1px solid var(--border); background: var(--surface); color: var(--text);
-      padding: 7px 14px; border-radius: 99px; font-size: 13px; font-weight: 600;
-      white-space: nowrap; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+      padding: 8px 15px; border-radius: 99px; font-size: 13px; font-weight: 700;
+      white-space: nowrap; cursor: pointer; transition: all 0.15s ease;
     }
-    .pill.active { background: var(--accent); color: #FFF; border-color: var(--accent); }
+    .pill.active {
+      background: var(--ink); color: #FFF; border-color: var(--ink);
+    }
 
-    /* Cards */
+    /* Recipe Cards */
     .card {
-      background: var(--surface); border-radius: 20px; padding: 16px;
-      margin-bottom: 16px; box-shadow: var(--shadow); border: 1px solid var(--border);
+      background: var(--surface); border-radius: 24px; overflow: hidden;
+      margin-bottom: 18px; box-shadow: var(--shadow); border: 1px solid var(--border);
     }
+    .card-body { padding: 16px 18px 18px; }
+    .hero-wrap { position: relative; }
     .recipe-img {
-      width: 100%; height: 190px; object-fit: cover; border-radius: 14px;
-      margin-bottom: 12px; background: var(--surface-soft);
+      width: 100%; height: 215px; object-fit: cover; display: block;
+      background: var(--warm-cream);
     }
-    .day-badge {
-      display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.6px; color: var(--accent); background: var(--accent-soft);
-      padding: 4px 10px; border-radius: 8px; margin-bottom: 6px;
+    .hero-badge-left {
+      position: absolute; top: 12px; left: 12px;
+      background: rgba(26, 36, 33, 0.82); backdrop-filter: blur(6px);
+      color: #FFF; font-size: 11.5px; font-weight: 700;
+      padding: 5px 11px; border-radius: 99px;
     }
-    .card-title { margin: 4px 0 8px; font-size: 18px; font-weight: 800; line-height: 1.25; }
+    .hero-badge-right {
+      position: absolute; top: 12px; right: 12px;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink); font-size: 11.5px; font-weight: 700;
+      padding: 5px 11px; border-radius: 99px;
+    }
+    .recipe-title { margin: 0 0 10px; font-size: 20px; font-weight: 700; line-height: 1.25; }
 
-    /* Nutrition Humor Strip */
-    .macro-box {
+    .review-callout {
+      background: var(--warm-cream); border-radius: 16px; padding: 11px 13px;
+      margin-bottom: 12px; border: 1px solid var(--border);
+    }
+    .review-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .review-input {
+      width: 100%; padding: 8px 10px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface);
+      font-size: 12.5px; color: var(--ink); font-family: inherit;
+    }
+
+    .portions-bar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;
+    }
+    .stepper-box {
+      border: 1px solid var(--border); border-radius: 15px; padding: 8px 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--bg); font-size: 13px; font-weight: 600;
+    }
+    .stepper-controls { display: flex; align-items: center; gap: 8px; font-weight: 800; }
+    .step-btn {
+      width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--border);
+      background: var(--surface); color: var(--ink); font-weight: 700; cursor: pointer;
+    }
+
+    .macro-strip {
       display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
-      background: var(--surface-soft); padding: 10px 12px; border-radius: 12px;
-      font-size: 12px; margin: 10px 0;
+      background: var(--bg); padding: 9px 12px; border-radius: 14px;
+      font-size: 12px; margin-bottom: 12px; border: 1px solid var(--border);
     }
-    .macro-tag { font-weight: 700; color: var(--text); }
-    .humor-badge {
-      margin-left: auto; background: var(--surface); padding: 3px 9px;
-      border-radius: 99px; font-weight: 700; color: var(--accent); border: 1px solid var(--border);
+    .humor-tag {
+      margin-left: auto; background: var(--mint-soft); color: var(--forest-dark);
+      padding: 3px 10px; border-radius: 99px; font-weight: 700;
     }
 
-    /* Cooking Methods Tabs */
-    .method-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+    .method-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
     .method-btn {
-      font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer;
+      font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--ink); cursor: pointer;
     }
-    .method-btn.active { background: var(--green); color: #FFF; border-color: var(--green); }
-    .method-info {
-      background: var(--green-soft); color: var(--text); padding: 10px 12px;
-      border-radius: 12px; font-size: 13px; margin-bottom: 10px;
+    .method-btn.active { background: var(--forest); color: #FFF; border-color: var(--forest); }
+    .method-note {
+      background: var(--mint-soft); color: var(--ink); padding: 9px 12px;
+      border-radius: 13px; font-size: 12.5px; margin-bottom: 10px;
     }
 
-    /* Toggle Short / Detailed */
     .mode-switch {
-      display: inline-flex; background: var(--surface-soft); padding: 3px;
-      border-radius: 10px; margin: 8px 0;
+      display: inline-flex; background: var(--bg); padding: 3px;
+      border-radius: 11px; border: 1px solid var(--border);
     }
     .mode-btn {
-      border: none; background: transparent; padding: 5px 12px; border-radius: 8px;
-      font-size: 12px; font-weight: 700; color: var(--text-muted); cursor: pointer;
+      border: none; background: transparent; padding: 5px 11px; border-radius: 8px;
+      font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer;
     }
-    .mode-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
-
-    .ing-list, .step-list { padding-left: 18px; margin: 8px 0; font-size: 14px; line-height: 1.5; }
-    .ing-list li, .step-list li { margin-bottom: 4px; }
+    .mode-btn.active { background: var(--surface); color: var(--ink); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
 
     .health-tip {
-      font-size: 12.5px; background: #FFF8E7; border-left: 3px solid #E5A93C;
-      padding: 8px 12px; border-radius: 8px; margin: 10px 0; color: #5C4514;
+      font-size: 12.5px; background: var(--peach-soft); padding: 9px 12px;
+      border-radius: 14px; margin: 10px 0; color: var(--ink);
     }
 
-    /* Reviews Irina & Patrik */
-    .review-box {
-      border-top: 1px dashed var(--border); margin-top: 12px; padding-top: 12px;
-    }
-    .review-prompt { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; }
-    .review-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .review-input {
-      width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border);
-      font-size: 13px; background: var(--bg); color: var(--text); font-family: inherit;
+    .action-subrow {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;
     }
 
-    /* Shopping List & Pantry */
-    .section-header {
-      display: flex; justify-content: space-between; align-items: center;
-      margin: 14px 0 8px; font-size: 13px; font-weight: 800;
-      text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted);
+    /* Colored Section Boxes (like Hemma & Handla screenshots) */
+    .colored-box {
+      border-radius: 22px; padding: 16px; margin-bottom: 16px;
+      border: 1px solid var(--border);
     }
-    .item-row {
-      display: flex; align-items: center; justify-content: space-between;
-      background: var(--surface); padding: 12px 14px; border-radius: 14px;
-      margin-bottom: 8px; border: 1px solid var(--border);
-    }
-    .item-row.bought { opacity: 0.55; text-decoration: line-through; }
-    .item-left { display: flex; align-items: center; gap: 12px; cursor: pointer; flex: 1; }
-    .checkbox {
-      width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--accent);
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-      font-weight: 800; color: #FFF; font-size: 14px;
-    }
-    .item-row.bought .checkbox { background: var(--green); border-color: var(--green); }
-    .item-amount { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+    .box-cream { background: var(--warm-cream); }
+    .box-mint { background: var(--mint-soft); }
+    .box-peach { background: var(--peach-soft); }
+    .box-sky { background: var(--sky-soft); }
+    .box-lavender { background: var(--lavender-soft); }
 
-    .standard-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-    .chip-btn {
-      background: var(--surface); border: 1px dashed var(--accent); color: var(--accent);
-      padding: 6px 12px; border-radius: 99px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    .box-title {
+      margin: 0 0 10px; font-size: 18px; font-weight: 700;
+      display: flex; align-items: center; gap: 8px;
     }
 
-    /* Forms & Buttons */
+    .soft-list-row {
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 16px; padding: 11px 13px; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      border: 1px solid rgba(26, 36, 33, 0.06);
+    }
+
+    .mini-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .mini-tile {
+      background: var(--surface); border-radius: 18px; padding: 13px;
+      border: 1px solid var(--border); box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+    }
+    .mini-tile-title { font-weight: 800; font-size: 14px; margin: 6px 0 2px; }
+    .mini-tile-sub { font-size: 11.5px; color: var(--muted); }
+
+    /* Buttons & Inputs */
     .btn {
-      background: var(--accent); color: #FFF; border: none; padding: 11px 16px;
-      border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      background: var(--forest); color: #FFF; border: none;
+      padding: 11px 16px; border-radius: 15px; font-size: 13.5px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
-    .btn-secondary { background: var(--surface-soft); color: var(--text); }
-    .btn-small { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+    .btn:hover { background: var(--forest-dark); }
+    .btn-ghost {
+      background: var(--surface); color: var(--ink); border: 1px solid var(--border);
+      padding: 8px 12px; border-radius: 13px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .btn-coral {
+      background: var(--peach-soft); color: #8F3720; border: 1px solid rgba(224,106,75,0.25);
+      padding: 7px 11px; border-radius: 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn-sky {
+      background: var(--sky-soft); color: #1E4E79; border: 1px solid rgba(48,118,180,0.2);
+      padding: 7px 11px; border-radius: 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
     .input-row { display: flex; gap: 8px; margin-bottom: 12px; }
     input[type="text"], input[type="number"], select {
-      padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--text); font-size: 14px; width: 100%;
+      padding: 10px 13px; border-radius: 14px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--ink); font-size: 13.5px; width: 100%;
+      font-family: inherit;
     }
 
-    /* Bottom Navigation */
+    .standard-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+    .chip-btn {
+      background: var(--surface); border: 1px dashed var(--forest); color: var(--forest-dark);
+      padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+
+    .checkbox {
+      width: 22px; height: 22px; border-radius: 8px;
+      border: 2px solid var(--forest); background: var(--surface);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; color: #FFF; font-size: 13px; flex-shrink: 0;
+    }
+    .bought-row { opacity: 0.55; text-decoration: line-through; }
+
+    /* Bottom Navigation like screenshots */
     nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
       background: var(--surface); border-top: 1px solid var(--border);
-      display: flex; justify-content: space-around; padding: 8px 4px 14px;
+      display: flex; justify-content: space-around; padding: 7px 6px 14px;
+      box-shadow: 0 -6px 20px rgba(0,0,0,0.04);
     }
     .nav-btn {
-      background: none; border: none; color: var(--text-muted);
+      background: none; border: none; color: var(--muted);
       display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 11px; font-weight: 700; cursor: pointer; padding: 4px 10px;
+      font-size: 11px; font-weight: 700; cursor: pointer;
+      padding: 6px 14px; border-radius: 16px; transition: all 0.15s ease;
     }
-    .nav-btn.active { color: var(--accent); }
-    .nav-icon { font-size: 20px; }
+    .nav-btn.active {
+      background: var(--mint-soft); color: var(--forest-dark);
+    }
+    .nav-icon { font-size: 19px; }
 
     .empty-state {
-      text-align: center; padding: 36px 20px; color: var(--text-muted);
-      background: var(--surface); border-radius: 20px; border: 1px dashed var(--border);
+      text-align: center; padding: 32px 20px; color: var(--muted);
+      background: var(--surface); border-radius: 22px; border: 1px dashed var(--border);
     }
-    a.source-link { color: var(--accent); font-size: 12.5px; font-weight: 700; text-decoration: none; }
+    ul, ol { padding-left: 18px; margin: 6px 0 10px; font-size: 13.5px; line-height: 1.5; }
+    li { margin-bottom: 4px; }
   </style>
 </head>
 <body>
 
-  <!-- PIN SCREEN -->
+  <!-- WELCOME / PIN SCREEN -->
   <div id="pin-screen">
     <div class="pin-card">
-      <div style="font-size: 36px; margin-bottom: 8px;">🥘</div>
-      <h2 style="margin: 0 0 6px;">Vår Matplan</h2>
-      <p style="margin: 0; font-size: 13px; color: var(--text-muted);">Ange er 4-siffriga PIN-kod</p>
+      <div class="app-emblem">🍽️</div>
+      <div class="eyebrow">PRIVAT KÖK & INKÖPSLISTA</div>
+      <h2 style="margin: 0 0 4px; font-size: 26px;">Meny & Inköp</h2>
+      <p style="margin: 0 0 16px; font-size: 13px; color: var(--muted);">För Irina & Patrik</p>
+
+      <div class="eyebrow" style="text-align:left;">VEM ANVÄNDER TELEFONEN?</div>
+      <div class="who-grid">
+        <button type="button" class="who-btn active" id="who-irina" onclick="selectUser('Irina')">👩🏼 Irina</button>
+        <button type="button" class="who-btn" id="who-patrik" onclick="selectUser('Patrik')">🧑🏻 Patrik</button>
+      </div>
+
+      <div class="eyebrow" style="text-align:left;">GEMENSAM HUSHÅLLSKOD</div>
       <input type="password" id="pin-input" class="pin-input" maxlength="4" inputmode="numeric" placeholder="••••" />
-      <br />
-      <button class="btn" style="width: 100%;" onclick="checkPin()">Öppna köket</button>
-      <p id="pin-error" style="color: #C85A32; font-size: 12.5px; margin-top: 10px; display: none;">Fel kod, försök igen!</p>
+      <button class="btn" style="width: 100%; padding: 13px;" onclick="checkPin()">🔓 Öppna vårt kök</button>
+      <p id="pin-error" style="color: var(--coral); font-size: 12.5px; margin-top: 10px; display: none; font-weight: 700;">Fel kod, försök igen!</p>
     </div>
   </div>
 
   <div id="readonly-bar" class="readonly-banner" style="display: none;">
-    👀 Visningsläge (bara titta — inga ändringar sparas)
+    👀 Bara titta-läge — ändringar sparas inte
   </div>
 
   <header>
-    <div>
-      <h1>Vår Matplan</h1>
+    <div class="brand-row">
+      <span style="font-size:20px;">🍋</span>
+      <h1 class="brand-title">Meny & Inköp</h1>
+      <span class="sync-pill"><span class="sync-dot"></span>Synkad</span>
     </div>
-    <div class="season-pill" id="season-label">🕯️ Mysig vintermeny</div>
+    <button class="user-chip" id="current-user-chip" onclick="cycleUser()">👩🏼 Irina</button>
   </header>
+
+  <div class="season-strip">
+    <span id="season-caption">🕯️ Vinterstämning i köket • varmt & gott</span>
+    <span id="season-tag" style="font-weight:700; color:var(--forest-dark);">Vinter</span>
+  </div>
 
   <main>
     <!-- TAB 1: MENY -->
     <section id="tab-meny" class="tab-content active">
+      <div class="eyebrow">ENKLARE VARJE DAG</div>
+      <h2 class="page-heading">Veckans rätter</h2>
+      <p class="page-sub">Välj vad ni lagar idag, justera portioner & se hur det smakade senast.</p>
+
       <div class="filter-row">
-        <button class="pill active" onclick="filterMenu('Alla', this)">Alla</button>
+        <button class="pill active" onclick="filterMenu('Alla', this)">Alla i veckan</button>
         <button class="pill" onclick="filterMenu('Vardag', this)">Vardag</button>
         <button class="pill" onclick="filterMenu('Snabbt', this)">⚡ Snabbt</button>
         <button class="pill" onclick="filterMenu('Efterrätt', this)">🍓 Efterrätt</button>
         <button class="pill" onclick="filterMenu('Gäster', this)">🥂 Gäster</button>
       </div>
+
       <div id="recipes-container"></div>
     </section>
 
-    <!-- TAB 2: INKÖP -->
+    <!-- TAB 2: HANDLA (INKÖP) -->
     <section id="tab-inkop" class="tab-content">
+      <div class="eyebrow">ENKLARE VARJE DAG</div>
+      <h2 class="page-heading">Dags att handla</h2>
+      <p class="page-sub">Sorterat så det är lätt i butiken — tryck när varan hamnar i vagnen.</p>
+
       <div id="standard-section">
-        <div class="section-header">
-          <span>🔄 Veckans standard (1 tryck)</span>
-        </div>
+        <div class="eyebrow">🔄 VECKANS STANDARD (1 TRYCK)</div>
         <div class="standard-chips" id="standard-chips"></div>
       </div>
 
       <div class="input-row edit-only">
-        <input type="text" id="new-shop-name" placeholder="Lägg till vara (t.ex. Laxfilé)..." />
-        <input type="text" id="new-shop-amount" placeholder="Mängd" style="max-width: 110px;" />
+        <input type="text" id="new-shop-name" placeholder="Lägg till vara manuellt..." />
+        <input type="text" id="new-shop-amount" placeholder="t.ex. 500 g" style="max-width: 115px;" />
         <button class="btn" onclick="addShoppingItem()">+</button>
+      </div>
+
+      <div class="action-subrow edit-only" style="grid-template-columns: 1fr 1fr; margin-bottom: 14px;">
+        <button class="btn-ghost" onclick="moveBoughtToPantry()">📦 Flytta klara → Hemma</button>
+        <button class="btn-ghost" onclick="clearBought()">🧹 Rensa klara</button>
       </div>
 
       <div id="shopping-container"></div>
 
-      <!-- Snabb kvitto-rad -->
-      <div class="card edit-only" style="margin-top: 20px;">
-        <div style="font-weight: 800; font-size: 14px; margin-bottom: 10px;">🧾 Klar i kassan? Lägg till kvitto</div>
+      <div class="colored-box box-cream edit-only" style="margin-top: 18px;">
+        <h3 class="box-title">🧾 Klar i kassan? Lägg till kvitto</h3>
         <div class="input-row" style="margin-bottom: 8px;">
           <select id="quick-store">
             <option value="ICA Maxi">ICA Maxi</option>
@@ -313,64 +457,82 @@
 
     <!-- TAB 3: HEMMA -->
     <section id="tab-hemma" class="tab-content">
-      <div class="input-row edit-only">
-        <input type="text" id="new-pantry-name" placeholder="Vad finns hemma?" />
-        <input type="text" id="new-pantry-amount" placeholder="Mängd" style="max-width: 100px;" />
-        <select id="new-pantry-loc" style="max-width: 105px;">
-          <option value="Kyl">Kyl</option>
-          <option value="Frys">Frys</option>
-          <option value="Skafferi">Skafferi</option>
-        </select>
-        <button class="btn" onclick="addPantryItem()">+</button>
+      <div class="eyebrow">ENKLARE VARJE DAG</div>
+      <h2 class="page-heading">Det finns hemma</h2>
+      <p class="page-sub">Ungefärliga mängder går bra. Kolla här innan ni handlar.</p>
+
+      <div class="colored-box box-cream edit-only">
+        <h3 class="box-title">✨ Lägg till i Hemma</h3>
+        <div class="input-row" style="margin-bottom: 8px;">
+          <input type="text" id="new-pantry-name" placeholder="Vara (t.ex. Keso, Kycklingfilé)..." />
+          <input type="text" id="new-pantry-amount" placeholder="Mängd" style="max-width: 115px;" />
+        </div>
+        <div class="input-row" style="margin-bottom: 0;">
+          <select id="new-pantry-loc">
+            <option value="Kyl">🧊 Kyl</option>
+            <option value="Frys">❄️ Frys</option>
+            <option value="Skafferi">🥫 Skafferi</option>
+          </select>
+          <button class="btn" onclick="addPantryItem()">+ Lägg till</button>
+        </div>
       </div>
+
       <div id="pantry-container"></div>
     </section>
 
     <!-- TAB 4: KVITTON -->
     <section id="tab-kvitton" class="tab-content">
-      <div class="card" style="display: flex; justify-content: space-between; align-items: center;">
+      <div class="eyebrow">KOLL PÅ LÄGET</div>
+      <h2 class="page-heading">Kvitton & månad</h2>
+      <p class="page-sub">Enkel överblick över vad maten kostat denna månad.</p>
+
+      <div class="colored-box box-mint" style="display:flex; justify-content:space-between; align-items:center;">
         <div>
-          <div style="font-size: 12px; color: var(--text-muted); font-weight: 700;">DENNA MÅNAD</div>
-          <div style="font-size: 26px; font-weight: 800; color: var(--accent);" id="month-total">0 kr</div>
+          <div class="eyebrow">DENNA MÅNAD</div>
+          <div style="font-size: 28px; font-weight: 800; color: var(--forest-dark);" id="month-total">0 kr</div>
         </div>
-        <div style="font-size: 32px;">📊</div>
+        <div style="font-size: 34px;">🛒</div>
       </div>
       <div id="receipts-container"></div>
     </section>
 
-    <!-- TAB 5: INSTÄLLNINGAR -->
+    <!-- TAB 5: MER -->
     <section id="tab-installningar" class="tab-content">
-      <div class="card">
-        <h3 style="margin-top: 0;">🎨 Säsongstema</h3>
-        <div style="display: flex; gap: 8px;">
-          <button class="btn btn-secondary" onclick="setTheme('auto')">Auto</button>
-          <button class="btn btn-secondary" onclick="setTheme('winter')">🕯️ Vinter</button>
-          <button class="btn btn-secondary" onclick="setTheme('summer')">🌿 Sommar</button>
+      <div class="eyebrow">ANPASSA KÖKET</div>
+      <h2 class="page-heading">Inställningar</h2>
+      <p class="page-sub">Tema, kod och visningslänk för familj.</p>
+
+      <div class="colored-box box-mint">
+        <h3 class="box-title">🎨 Säsongstema</h3>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn-ghost" onclick="setTheme('auto')">Auto</button>
+          <button class="btn-ghost" onclick="setTheme('winter')">🕯️ Vinter</button>
+          <button class="btn-ghost" onclick="setTheme('summer')">☀️ Sommar</button>
         </div>
       </div>
 
-      <div class="card edit-only">
-        <h3 style="margin-top: 0;">🔐 Ändra PIN-kod</h3>
-        <div class="input-row">
+      <div class="colored-box box-cream edit-only">
+        <h3 class="box-title">🔐 Ändra hushållskod</h3>
+        <div class="input-row" style="margin-bottom:0;">
           <input type="text" id="new-pin-input" maxlength="4" placeholder="Ny 4-siffrig kod" />
           <button class="btn" onclick="updatePin()">Spara</button>
         </div>
       </div>
 
-      <div class="card">
-        <h3 style="margin-top: 0;">👀 Dela "Bara titta"-länk</h3>
-        <p style="font-size: 13px; color: var(--text-muted); margin-top: 0;">
-          Perfekt om du vill visa menyn för familj eller vänner utan att de kan ändra något.
+      <div class="colored-box box-sky">
+        <h3 class="box-title">👀 Dela "Bara titta"-länk</h3>
+        <p style="font-size: 13px; color: var(--muted); margin: 0 0 10px;">
+          Visa menyn för släkt eller vänner utan att de kan ändra något.
         </p>
-        <button class="btn btn-secondary" style="width: 100%;" onclick="copyViewLink()">Kopiera visningslänk</button>
+        <button class="btn-ghost" style="width: 100%;" onclick="copyViewLink()">Kopiera visningslänk</button>
       </div>
     </section>
   </main>
 
   <nav>
     <button class="nav-btn active" onclick="switchTab('meny', this)"><span class="nav-icon">🍽️</span>Meny</button>
-    <button class="nav-btn" onclick="switchTab('inkop', this)"><span class="nav-icon">🛒</span>Inköp</button>
-    <button class="nav-btn" onclick="switchTab('hemma', this)"><span class="nav-icon">🧊</span>Hemma</button>
+    <button class="nav-btn" onclick="switchTab('inkop', this)"><span class="nav-icon">🛍️</span>Handla</button>
+    <button class="nav-btn" onclick="switchTab('hemma', this)"><span class="nav-icon">🏡</span>Hemma</button>
     <button class="nav-btn" onclick="switchTab('kvitton', this)"><span class="nav-icon">🧾</span>Kvitton</button>
     <button class="nav-btn" onclick="switchTab('installningar', this)"><span class="nav-icon">⚙️</span>Mer</button>
   </nav>
@@ -383,12 +545,31 @@
     const urlParams = new URLSearchParams(window.location.search);
     const isReadOnly = urlParams.get("view") === "1";
 
+    let selectedUser = localStorage.getItem("matplan_user") || "Irina";
     let appSettings = { pin_code: "1234", season_theme: "auto" };
     let allRecipes = [];
     let currentMenuFilter = "Alla";
-    let recipeViewState = {}; // { recipeId: { methodIdx: 0, mode: 'short' } }
+    let recipeViewState = {};
+
+    function selectUser(name) {
+      selectedUser = name;
+      localStorage.setItem("matplan_user", name);
+      document.getElementById("who-irina").classList.toggle("active", name === "Irina");
+      document.getElementById("who-patrik").classList.toggle("active", name === "Patrik");
+      updateUserChip();
+    }
+
+    function cycleUser() {
+      selectUser(selectedUser === "Irina" ? "Patrik" : "Irina");
+    }
+
+    function updateUserChip() {
+      const chip = document.getElementById("current-user-chip");
+      chip.textContent = selectedUser === "Irina" ? "👩🏼 Irina" : "🧑🏻 Patrik";
+    }
 
     async function init() {
+      selectUser(selectedUser);
       const { data: settings } = await db.from("app_settings").select("*").eq("id", 1).single();
       if (settings) appSettings = settings;
       applyTheme(appSettings.season_theme);
@@ -423,12 +604,14 @@
       }
       if (activeTheme === "summer") {
         document.body.classList.add("theme-summer");
-        document.getElementById("season-label").textContent = "🌿 Fräsch sommarmeny";
-        document.getElementById("theme-meta").content = "#F5F9F7";
+        document.getElementById("season-tag").textContent = "Sommar";
+        document.getElementById("season-caption").textContent = "☀️ Sommarkänsla • fräscha råvaror & lättare rätter";
+        document.getElementById("theme-meta").content = "#F4FBF8";
       } else {
         document.body.classList.remove("theme-summer");
-        document.getElementById("season-label").textContent = "🕯️ Mysig vintermeny";
-        document.getElementById("theme-meta").content = "#FAF7F2";
+        document.getElementById("season-tag").textContent = "Vinter";
+        document.getElementById("season-caption").textContent = "🕯️ Vinterstämning i köket • varmt & gott";
+        document.getElementById("theme-meta").content = "#FAF8F5";
       }
     }
 
@@ -441,16 +624,16 @@
 
     async function updatePin() {
       const newPin = document.getElementById("new-pin-input").value.trim();
-      if (newPin.length !== 4) return alert("PIN-koden måste vara 4 siffror.");
+      if (newPin.length !== 4) return alert("Koden måste vara 4 siffror.");
       await db.from("app_settings").update({ pin_code: newPin }).eq("id", 1);
       localStorage.setItem("matplan_unlocked", newPin);
-      alert("Ny PIN-kod sparad!");
+      alert("Ny kod sparad!");
     }
 
     function copyViewLink() {
       const link = window.location.origin + window.location.pathname + "?view=1";
       navigator.clipboard.writeText(link);
-      alert("Länk kopierad! Skicka den till vem du vill för visning.");
+      alert("Visningslänk kopierad!");
     }
 
     function switchTab(tabName, btn) {
@@ -482,7 +665,7 @@
       if (!kcal) return "🍽️ Lagom & gott";
       if (kcal < 450) return "🏃‍♂️ Lätt & pigg";
       if (kcal <= 650) return "👌 Perfekt balans";
-      return "🛋️ Oj, nu blir det soffläge!";
+      return "🛋️ Soffläge utlovat!";
     }
 
     function renderRecipes() {
@@ -493,15 +676,23 @@
 
       if (!list.length) {
         container.innerHTML = `<div class="empty-state">
-          <div style="font-size:32px;margin-bottom:8px;">👨‍🍳</div>
-          <b>Inga rätter här ännu!</b><br/>
-          <span style="font-size:13px;">Be din AI-kock i chatten planera veckans meny så dyker rätterna upp här direkt.</span>
+          <div style="font-size:34px;margin-bottom:8px;">👨‍🍳</div>
+          <b>Inga rätter i menyn ännu!</b><br/>
+          <span style="font-size:13px;">Be din AI-kock i chatten lägga in veckans rätter så dyker de upp här direkt.</span>
         </div>`;
         return;
       }
 
       container.innerHTML = list.map(r => {
-        if (!recipeViewState[r.id]) recipeViewState[r.id] = { methodIdx: 0, mode: "short" };
+        if (!recipeViewState[r.id]) {
+          recipeViewState[r.id] = {
+            methodIdx: 0,
+            mode: "short",
+            portions: r.portions || 2,
+            boxes: 1,
+            openDetails: false
+          };
+        }
         const st = recipeViewState[r.id];
         const methods = Array.isArray(r.cooking_methods) ? r.cooking_methods : [];
         const activeMethod = methods[st.methodIdx] || null;
@@ -513,73 +704,123 @@
           : (Array.isArray(r.steps_detailed) && r.steps_detailed.length ? r.steps_detailed : r.steps_short || []);
 
         const ings = Array.isArray(r.ingredients) ? r.ingredients : [];
+        const totalPort = Number(st.portions || 2) + Number(st.boxes || 0);
 
         return `
         <div class="card">
-          ${r.image_url ? `<img src="${r.image_url}" class="recipe-img" alt="${r.title}" onerror="this.style.display='none'" />` : ""}
-          ${r.planned_day ? `<div class="day-badge">${r.planned_day} • ${r.portions || 4} port</div>` : `<div class="day-badge">${r.category || "Vardag"}</div>`}
-          <h3 class="card-title">${r.title}</h3>
-
-          <div class="macro-box">
-            <span class="macro-tag">🔥 ~${n.kcal || "?"} kcal</span>
-            <span>• P: <b>${n.protein || "?"}g</b></span>
-            <span>• F: ${n.fat || "?"}g</span>
-            <span>• K: ${n.carbs || "?"}g</span>
-            <span class="humor-badge">${humorText}</span>
-          </div>
-
-          ${methods.length ? `
-            <div class="method-tabs">
-              ${methods.map((m, idx) => `
-                <button class="method-btn ${idx === st.methodIdx ? "active" : ""}"
-                  onclick="setRecipeMethod('${r.id}', ${idx})">
-                  ${m.method} (${m.time || ""})
-                </button>
-              `).join("")}
+          ${r.image_url ? `
+            <div class="hero-wrap">
+              <img src="${r.image_url}" class="recipe-img" alt="${r.title}" onerror="this.parentElement.style.display='none'" />
+              <span class="hero-badge-left">${r.planned_day || r.category || "Veckans rätt"}</span>
+              ${activeMethod?.time ? `<span class="hero-badge-right">🕒 ${activeMethod.time}</span>` : ""}
             </div>
-            ${activeMethod ? `
-              <div class="method-info">
-                <b>${activeMethod.method}:</b> ${activeMethod.time || ""} ${activeMethod.temp ? `på ${activeMethod.temp}` : ""}
-                ${activeMethod.note ? `— <i>${activeMethod.note}</i>` : ""}
+          ` : ""}
+
+          <div class="card-body">
+            ${!r.image_url ? `<div style="margin-bottom:6px;"><span class="sync-pill">${r.planned_day || r.category || "Veckans rätt"}</span></div>` : ""}
+            <h3 class="recipe-title">${r.title}</h3>
+
+            <div class="review-callout">
+              <div style="font-size:12px; font-weight:800; color:var(--ink);">💬 Hur smakade det senast?</div>
+              <div class="review-grid">
+                <input class="review-input" placeholder="👩🏼 Irina: ..." value="${r.irina_note || ""}"
+                  ${isReadOnly ? "disabled" : `onchange="saveNote('${r.id}', 'irina_note', this.value)"`} />
+                <input class="review-input" placeholder="🧑🏻 Patrik: ..." value="${r.patrik_note || ""}"
+                  ${isReadOnly ? "disabled" : `onchange="saveNote('${r.id}', 'patrik_note', this.value)"`} />
+              </div>
+            </div>
+
+            <div class="portions-bar">
+              <div class="stepper-box">
+                <span>Middag</span>
+                <div class="stepper-controls">
+                  <button class="step-btn" onclick="adjustCount('${r.id}', 'portions', -1)">−</button>
+                  <span>${st.portions}p</span>
+                  <button class="step-btn" onclick="adjustCount('${r.id}', 'portions', 1)">+</button>
+                </div>
+              </div>
+              <div class="stepper-box">
+                <span>Matlådor</span>
+                <div class="stepper-controls">
+                  <button class="step-btn" onclick="adjustCount('${r.id}', 'boxes', -1)">−</button>
+                  <span>${st.boxes}st</span>
+                  <button class="step-btn" onclick="adjustCount('${r.id}', 'boxes', 1)">+</button>
+                </div>
+              </div>
+            </div>
+
+            <button class="btn" style="width:100%;" onclick="addRecipeIngredientsToShop('${r.id}')">
+              🛒 Lägg ingredienser i Handla (${totalPort} port)
+            </button>
+
+            <div class="action-subrow">
+              <button class="btn-ghost" onclick="toggleRecipeDetails('${r.id}')">
+                ${st.openDetails ? "▲ Dölj recept" : "▼ Recept & steg"}
+              </button>
+              <button class="btn-sky" onclick="moveToNextWeek('${r.id}')">⏭️ Nästa vecka</button>
+              <button class="btn-coral" onclick="deleteRecipe('${r.id}')">🗑️ Ta bort</button>
+            </div>
+
+            ${st.openDetails ? `
+              <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+                <div class="macro-strip">
+                  <b>~${n.kcal || "?"} kcal</b>
+                  <span>• P: <b>${n.protein || "?"}g</b></span>
+                  <span>• F: ${n.fat || "?"}g</span>
+                  <span>• K: ${n.carbs || "?"}g</span>
+                  <span class="humor-tag">${humorText}</span>
+                </div>
+
+                ${methods.length ? `
+                  <div class="method-tabs">
+                    ${methods.map((m, idx) => `
+                      <button class="method-btn ${idx === st.methodIdx ? "active" : ""}"
+                        onclick="setRecipeMethod('${r.id}', ${idx})">
+                        ${m.method} (${m.time || ""})
+                      </button>
+                    `).join("")}
+                  </div>
+                  ${activeMethod ? `
+                    <div class="method-note">
+                      <b>${activeMethod.method}:</b> ${activeMethod.time || ""} ${activeMethod.temp ? `på ${activeMethod.temp}` : ""}
+                      ${activeMethod.note ? `— ${activeMethod.note}` : ""}
+                    </div>
+                  ` : ""}
+                ` : ""}
+
+                ${r.health_tip ? `<div class="health-tip">💡 <b>Smartare val:</b> ${r.health_tip}</div>` : ""}
+
+                ${ings.length ? `
+                  <div style="font-weight:800; font-size:13px; margin-top:10px;">Ingredienser:</div>
+                  <ul>${ings.map(i => `<li><b>${i.name}</b> ${i.amount ? `(${i.amount})` : ""}</li>`).join("")}</ul>
+                ` : ""}
+
+                ${steps.length ? `
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+                    <span style="font-weight:800; font-size:13px;">Gör så här:</span>
+                    <div class="mode-switch">
+                      <button class="mode-btn ${st.mode === "short" ? "active" : ""}" onclick="setRecipeMode('${r.id}', 'short')">Kort</button>
+                      <button class="mode-btn ${st.mode === "detailed" ? "active" : ""}" onclick="setRecipeMode('${r.id}', 'detailed')">Detaljerad</button>
+                    </div>
+                  </div>
+                  <ol>${steps.map(s => `<li>${s}</li>`).join("")}</ol>
+                ` : ""}
               </div>
             ` : ""}
-          ` : ""}
-
-          ${r.health_tip ? `<div class="health-tip">💡 <b>Smartare val:</b> ${r.health_tip}</div>` : ""}
-
-          ${ings.length ? `
-            <div style="font-weight:700; font-size:13px; margin-top:10px;">Ingredienser:</div>
-            <ul class="ing-list">
-              ${ings.map(i => `<li><b>${i.name}</b> ${i.amount ? `(${i.amount})` : ""}</li>`).join("")}
-            </ul>
-          ` : ""}
-
-          ${steps.length ? `
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
-              <span style="font-weight:700; font-size:13px;">Gör så här:</span>
-              <div class="mode-switch">
-                <button class="mode-btn ${st.mode === "short" ? "active" : ""}" onclick="setRecipeMode('${r.id}', 'short')">Kort</button>
-                <button class="mode-btn ${st.mode === "detailed" ? "active" : ""}" onclick="setRecipeMode('${r.id}', 'detailed')">Detaljerad</button>
-              </div>
-            </div>
-            <ol class="step-list">
-              ${steps.map(s => `<li>${s}</li>`).join("")}
-            </ol>
-          ` : ""}
-
-          ${r.source_url ? `<div style="margin-top:8px;"><a class="source-link" href="${r.source_url}" target="_blank">🔗 Öppna originalrecept</a></div>` : ""}
-
-          <div class="review-box">
-            <div class="review-prompt">💬 Hur blev det? Succé eller aldrig igen?</div>
-            <div class="review-grid">
-              <input class="review-input" placeholder="Irina tycker..." value="${r.irina_note || ""}"
-                ${isReadOnly ? "disabled" : `onchange="saveNote('${r.id}', 'irina_note', this.value)"`} />
-              <input class="review-input" placeholder="Patrik tycker..." value="${r.patrik_note || ""}"
-                ${isReadOnly ? "disabled" : `onchange="saveNote('${r.id}', 'patrik_note', this.value)"`} />
-            </div>
           </div>
         </div>`;
       }).join("");
+    }
+
+    function adjustCount(id, field, delta) {
+      const st = recipeViewState[id];
+      st[field] = Math.max(0, Number(st[field] || 0) + delta);
+      renderRecipes();
+    }
+
+    function toggleRecipeDetails(id) {
+      recipeViewState[id].openDetails = !recipeViewState[id].openDetails;
+      renderRecipes();
     }
 
     function setRecipeMethod(id, idx) {
@@ -596,6 +837,35 @@
       await db.from("recipes").update({ [field]: val }).eq("id", id);
     }
 
+    async function addRecipeIngredientsToShop(id) {
+      if (isReadOnly) return;
+      const r = allRecipes.find(x => x.id === id);
+      const ings = Array.isArray(r?.ingredients) ? r.ingredients : [];
+      if (!ings.length) return alert("Inga ingredienser listade på rätten.");
+      const rows = ings.map(i => ({
+        name: i.name,
+        amount: i.amount || "",
+        category: "Övrigt",
+        is_standard: false,
+        is_bought: false
+      }));
+      await db.from("shopping_list").insert(rows);
+      loadShopping();
+      alert(`La till ${rows.length} varor i Handla!`);
+    }
+
+    async function moveToNextWeek(id) {
+      if (isReadOnly) return;
+      await db.from("recipes").update({ planned_day: "Nästa vecka" }).eq("id", id);
+      loadRecipes();
+    }
+
+    async function deleteRecipe(id) {
+      if (isReadOnly) return;
+      await db.from("recipes").delete().eq("id", id);
+      loadRecipes();
+    }
+
     /* SHOPPING LIST */
     async function loadShopping() {
       const { data } = await db.from("shopping_list").select("*").order("created_at", { ascending: true });
@@ -605,10 +875,10 @@
 
       const stdContainer = document.getElementById("standard-chips");
       if (!standards.length) {
-        stdContainer.innerHTML = `<span style="font-size:12px;color:var(--text-muted);">Mjölk, yoghurt m.m. dyker upp här när ni lägger till basvaror.</span>`;
+        stdContainer.innerHTML = `<span style="font-size:12px;color:var(--muted);">Lägg till basvaror så syns de här som snabbknappar.</span>`;
       } else {
         stdContainer.innerHTML = standards.map(s => `
-          <button class="chip-btn" onclick="quickAddFromStandard('${s.name}', '${s.amount || ""}', '${s.category || "Mejeri"}')">
+          <button class="chip-btn" onclick="quickAddFromStandard('${s.name.replace(/'/g, "\\'")}', '${(s.amount || "").replace(/'/g, "\\'")}', '${s.category || "Mejeri"}')">
             + ${s.name}
           </button>
         `).join("");
@@ -616,7 +886,7 @@
 
       const container = document.getElementById("shopping-container");
       if (!activeItems.length) {
-        container.innerHTML = `<div class="empty-state">🛒 Inköpslistan är tom!</div>`;
+        container.innerHTML = `<div class="empty-state">🛍️ Inköpslistan är tom just nu — mysigt!</div>`;
         return;
       }
 
@@ -624,23 +894,31 @@
       const bought = activeItems.filter(i => i.is_bought);
 
       container.innerHTML = `
-        ${toBuy.map(i => renderShopRow(i)).join("")}
-        ${bought.length ? `<div class="section-header"><span>✅ I korgen (${bought.length})</span></div>` : ""}
-        ${bought.map(i => renderShopRow(i)).join("")}
+        <div class="colored-box box-mint">
+          <h3 class="box-title">🧺 Att handla (${toBuy.length})</h3>
+          ${toBuy.length ? toBuy.map(i => renderShopRow(i)).join("") : `<div style="font-size:13px;color:var(--muted);">Allt avprickat!</div>`}
+        </div>
+        ${bought.length ? `
+          <div class="colored-box box-cream">
+            <h3 class="box-title">✅ I korgen (${bought.length})</h3>
+            ${bought.map(i => renderShopRow(i)).join("")}
+          </div>
+        ` : ""}
       `;
     }
 
     function renderShopRow(i) {
       return `
-        <div class="item-row ${i.is_bought ? "bought" : ""}">
-          <div class="item-left" onclick="${isReadOnly ? "" : `toggleBought('${i.id}', ${!i.is_bought}, '${i.name}', '${i.amount || ""}')`}">
+        <div class="soft-list-row ${i.is_bought ? "bought-row" : ""}">
+          <div style="display:flex; align-items:center; gap:11px; flex:1; cursor:pointer;"
+            onclick="${isReadOnly ? "" : `toggleBought('${i.id}', ${!i.is_bought})`}">
             <div class="checkbox">${i.is_bought ? "✓" : ""}</div>
             <div>
-              <div style="font-weight:700; font-size:15px;">${i.name}</div>
-              <div class="item-amount">${i.amount || ""} ${i.category ? `• ${i.category}` : ""}</div>
+              <div style="font-weight:700; font-size:14.5px;">${i.name}</div>
+              <div style="font-size:12px; color:var(--muted);">${i.amount || ""} ${i.category ? `• ${i.category}` : ""}</div>
             </div>
           </div>
-          ${isReadOnly ? "" : `<button class="btn btn-secondary btn-small" onclick="deleteShopItem('${i.id}')">✕</button>`}
+          ${isReadOnly ? "" : `<button class="btn-ghost" onclick="deleteShopItem('${i.id}')">✕</button>`}
         </div>
       `;
     }
@@ -661,12 +939,23 @@
       loadShopping();
     }
 
-    async function toggleBought(id, state, name, amount) {
+    async function toggleBought(id, state) {
       await db.from("shopping_list").update({ is_bought: state }).eq("id", id);
-      if (state) {
-        await db.from("pantry").insert([{ name, amount, location: "Kyl" }]);
-        loadPantry();
-      }
+      loadShopping();
+    }
+
+    async function moveBoughtToPantry() {
+      const { data } = await db.from("shopping_list").select("*").eq("is_bought", true).eq("is_standard", false);
+      if (!data || !data.length) return;
+      const pantryRows = data.map(d => ({ name: d.name, amount: d.amount || "Finns hemma", location: "Kyl" }));
+      await db.from("pantry").insert(pantryRows);
+      await db.from("shopping_list").delete().eq("is_bought", true).eq("is_standard", false);
+      loadShopping();
+      loadPantry();
+    }
+
+    async function clearBought() {
+      await db.from("shopping_list").delete().eq("is_bought", true).eq("is_standard", false);
       loadShopping();
     }
 
@@ -680,19 +969,44 @@
       const { data } = await db.from("pantry").select("*").order("updated_at", { ascending: false });
       const items = data || [];
       const container = document.getElementById("pantry-container");
+
       if (!items.length) {
-        container.innerHTML = `<div class="empty-state">🧊 Skriv in vad som finns i kyl och frys så slipper ni dubbelköpa!</div>`;
+        container.innerHTML = `<div class="empty-state">🏡 Skriv in vad som finns i kyl, frys och skafferi så slipper ni dubbelköpa!</div>`;
         return;
       }
-      container.innerHTML = items.map(p => `
-        <div class="item-row">
-          <div>
-            <div style="font-weight:700; font-size:15px;">${p.name}</div>
-            <div class="item-amount">${p.location || "Kyl"} ${p.amount ? `• ${p.amount}` : ""}</div>
+
+      const groups = [
+        { key: "Kyl", title: "🧊 Kylskåp", cls: "box-mint", icon: "🥛" },
+        { key: "Frys", title: "❄️ Frys", cls: "box-sky", icon: "❄️" },
+        { key: "Skafferi", title: "🥫 Skafferi", cls: "box-peach", icon: "🫙" }
+      ];
+
+      container.innerHTML = groups.map(g => {
+        const sub = items.filter(p => (p.location || "Kyl").toLowerCase() === g.key.toLowerCase());
+        if (!sub.length) return "";
+        return `
+          <div class="colored-box ${g.cls}">
+            <h3 class="box-title">${g.title}</h3>
+            <div class="mini-grid">
+              ${sub.map(p => `
+                <div class="mini-tile">
+                  <div style="font-size:18px;">${g.icon}</div>
+                  <div class="mini-tile-title">${p.name}</div>
+                  <div class="mini-tile-sub">${p.amount || "Finns hemma"}</div>
+                  ${isReadOnly ? "" : `
+                    <div style="margin-top:8px; display:flex; gap:5px;">
+                      <button class="btn-coral" style="padding:4px 8px; font-size:11px;"
+                        onclick="buyMoreFromPantry('${p.name.replace(/'/g, "\\'")}', '${(p.amount || "").replace(/'/g, "\\'")}')">+ Köp</button>
+                      <button class="btn-ghost" style="padding:4px 8px; font-size:11px;"
+                        onclick="deletePantryItem('${p.id}')">Slut</button>
+                    </div>
+                  `}
+                </div>
+              `).join("")}
+            </div>
           </div>
-          ${isReadOnly ? "" : `<button class="btn btn-secondary btn-small" onclick="deletePantryItem('${p.id}')">Slut / Ta bort</button>`}
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     async function addPantryItem() {
@@ -704,6 +1018,11 @@
       document.getElementById("new-pantry-name").value = "";
       document.getElementById("new-pantry-amount").value = "";
       loadPantry();
+    }
+
+    async function buyMoreFromPantry(name, amount) {
+      await db.from("shopping_list").insert([{ name, amount, category: "Övrigt", is_standard: false, is_bought: false }]);
+      alert(`"${name}" tillagd i Handla!`);
     }
 
     async function deletePantryItem(id) {
@@ -727,17 +1046,17 @@
 
       const container = document.getElementById("receipts-container");
       if (!list.length) {
-        container.innerHTML = `<div class="empty-state">🧾 Inga kvitton sparade än.</div>`;
+        container.innerHTML = `<div class="empty-state">🧾 Inga kvitton sparade denna månad än.</div>`;
         return;
       }
-      container.innerHTML = list.map(r => `
-        <div class="item-row">
+      container.innerHTML = `<div class="colored-box box-cream">` + list.map(r => `
+        <div class="soft-list-row">
           <div>
-            <div style="font-weight:800; font-size:15px;">${r.store} — ${r.total_amount} kr</div>
-            <div class="item-amount">${r.receipt_date} ${r.items_summary ? `• ${r.items_summary}` : ""}</div>
+            <div style="font-weight:800; font-size:14.5px;">${r.store} — ${r.total_amount} kr</div>
+            <div style="font-size:12px; color:var(--muted);">${r.receipt_date} ${r.items_summary ? `• ${r.items_summary}` : ""}</div>
           </div>
         </div>
-      `).join("");
+      `).join("") + `</div>`;
     }
 
     async function addQuickReceipt() {
