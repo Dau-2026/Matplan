@@ -74,3 +74,5 @@ Collapsing a help text now leaves an in-place `Visa förklaring` control. Legacy
 `node tests/demo-store.cjs` checks the local store independently. The mobile browser checks also watch outgoing food writes: testing examples must generate none. Real connection tests explicitly select real mode and create/delete their own recipe fixture rather than changing a household recipe.
 
 Phone backgrounds use separate narrow repeating SVG patterns, so seasonal leaves/trees are not cropped off by landscape `cover` scaling. The welcome panel uses its own landscape scene. Viewport checks cover a 390 px phone width.
+
+Daily phrases: `daily-lines.js` provides one sourced quotation/proverb plus two original humorous lines per Swedish civil day. Each entry has one placement across the whole app; reloads do not reroll the selection. The 21-day cycle contains 63 unique entries and at most one cooking-turn prompt on any day. Source details and Swedish proverb meanings open from the quotation author. `node tests/daily-lines.cjs` checks repeat gaps, unique placements, and dates across multiple years. The Chromium integration check also verifies day rollover removes stale DOM phrases.
