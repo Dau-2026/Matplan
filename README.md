@@ -97,3 +97,8 @@ First real menu: authenticated startup checks whether a non-demo active recipe e
 
 
 Meal order: active recipe cards and home suggestions are sorted by explicit planned date, with undated recipes last and deterministic title/ID tie breaking. Equal creation timestamps from a batch insert never determine meal order. Home suggestions show the saved date rather than telling the household to choose a date again.
+
+
+Pantry imports preserve unknown quantities and use SQL NULL when storage was never stated. Hemma displays these in `Förvaring ej angiven`, and its editor preserves unknown storage until explicitly selected. Confirmed freezer products remain separate from unknown-location products. Household inventory is private Supabase data; it is not seeded in this public repository.
+
+Nutrition: `nutrition.js` displays per-portion estimates directly on recipe cards with expandable assumptions and source attribution. Calculations stored privately with each recipe include ingredient gram assumptions and source nutrients, using Livsmedelsverket (CC BY 4.0) plus named manufacturer reference labels. Unknown mince allocations and unspecified fish weights are explicitly labelled reference examples. Actual household brands, cooking losses and matlåda weights are not claimed to be measured. A stored normalized ingredient/base-portion signature hides stale numbers after an edit; proportional planned-portion changes leave per-portion estimates unchanged. Demo values stay labelled examples. `node tests/nutrition.cjs` checks these boundaries.

@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),N=require('../nutrition.js');
+const r={portions:2,ingredients:[{name:'Ägg',amount:'2 st'}]};
+assert.equal(N.view(r).valid,false);
+r.nutrition={kcal:150,protein:14,fat:10,carbs:1,basis_key:N.basis(r),kind:'estimate',assumptions:['Två ägg'],sources:[{name:'Källa',url:'https://example.test/'}]};
+assert.equal(N.view(r).valid,true);assert.match(N.view(r).label,/Ungefärligt/);
+const scaled={...r,planned_portions:6};assert.equal(N.view(scaled).values.kcal,150);
+assert.equal(N.view({...r,ingredients:[{name:'Ägg',amount:'4 st'}]}).valid,false);
+assert.equal(N.view({...r,portions:3}).valid,false);
+assert.equal(N.view({...r,nutrition:{...r.nutrition,protein:null}}).valid,false);
+assert.match(N.view({...r,nutrition:{...r.nutrition,kind:'reference'}}).label,/Referensexempel/);
+assert.match(N.view({...r,nutrition:{kcal:100,protein:2,fat:1,carbs:20}},true).label,/Provvärden/);
+console.log('PASS: estimates, explicit reference examples, unchanged per-portion values on proportional scaling, no invented missing values, stale ingredient/portion calculations hidden');
