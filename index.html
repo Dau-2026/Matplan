@@ -362,7 +362,7 @@
     ul, ol { padding-left: 18px; margin: 6px 0 10px; font-size: 13.5px; line-height: 1.5; }
     li { margin-bottom: 4px; }
   </style>
-  <link rel="stylesheet" href="app.css?v=7">
+  <link rel="stylesheet" href="app.css?v=8">
 </head>
 <body>
 
@@ -457,7 +457,7 @@
             <option value="Willys">Willys</option>
             <option value="Annat">Annat</option>
           </select>
-          <input type="number" id="quick-amount" placeholder="Summa (kr)" />
+          <input type="text" inputmode="decimal" id="quick-amount" placeholder="Summa (kr)" />
         </div>
         <button class="btn" style="width: 100%;" onclick="addQuickReceipt()">Spara kvitto</button>
       </div>
@@ -1164,11 +1164,12 @@
       if (unlocked && document.visibilityState === "visible") loadAllData();
     });
   </script>
-  <script src="calendar.js?v=7"></script>
-  <script src="app.js?v=7"></script>
-  <script src="ux.js?v=7"></script>
-  <script src="demo-store.js?v=7"></script>
-  <script src="daily-lines.js?v=7"></script>
-  <script src="experience.js?v=7"></script>
+  <script src="calendar.js?v=8"></script>
+  <script src="app.js?v=8"></script>
+  <script src="ux.js?v=8"></script>
+  <script src="demo-store.js?v=8"></script>
+  <script src="daily-lines.js?v=8"></script>
+  <script src="receipts.js?v=8"></script>
+  <script src="experience.js?v=8"></script>
 </body>
 </html>
