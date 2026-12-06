@@ -12,3 +12,8 @@ const english={start_date:'2026-12-07',end_date:'2026-12-07',repeat:'weekly',rep
 assert.deepEqual(C.occurrences([english],'2026-12-07','2026-12-31').map(x=>x.occurrence_date),['2026-12-08','2026-12-10','2026-12-11','2026-12-15','2026-12-17','2026-12-18']);
 assert.equal(C.occurrences([{...english,excluded_dates:['2026-12-10']}],'2026-12-07','2026-12-11').length,2);
 console.log('PASS: Tuesday/Thursday/Friday recurrence and inclusive series end');
+const fortnight={start_date:'2026-12-29',end_date:'2026-12-29',repeat:'biweekly',repeat_weekdays:[2,4],repeat_until:'2027-01-15',excluded_dates:['2027-01-12']};
+assert.deepEqual(C.occurrences([fortnight],'2026-12-28','2027-01-31').map(x=>x.occurrence_date),['2026-12-29','2026-12-31','2027-01-14']);
+assert.deepEqual(C.occurrences([{start_date:'2026-03-22',end_date:'2026-03-22',repeat:'biweekly'}],'2026-03-22','2026-04-20').map(x=>x.occurrence_date),['2026-03-22','2026-04-05','2026-04-19']);
+const crossing={start_date:'2026-12-31',end_date:'2027-01-01',repeat:'biweekly',repeat_weekdays:[4]};assert.equal(C.occurrences([crossing],'2027-01-15','2027-01-15')[0].occurrence_date,'2027-01-14');
+console.log('PASS: alternate calendar weeks, multiple weekdays, year/DST boundaries, exceptions and multi-day spillover');

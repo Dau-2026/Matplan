@@ -18,8 +18,8 @@ renderRecipes=function(){
   if(nutrition&&portions){const facts=document.createElement('div');facts.className='recipe-facts';body.prepend(facts);facts.append(nutrition,portions);}
   const favorites=body.querySelector('.favorite-buttons'),date=body.querySelector('.plan-date-button');
   if(favorites){const meta=document.createElement('div');meta.className='recipe-meta';favorites.before(meta);meta.append(favorites);if(date)meta.append(date);}
-  for(const el of body.querySelectorAll('.recipe-source-note'))el.remove();
-  for(const a of body.querySelectorAll('a'))if(a.textContent==='Receptkälla')a.remove();
+  for(const el of body.querySelectorAll('.recipe-source-note,.recipe-provenance'))el.remove();
+  for(const a of body.querySelectorAll('a'))if(a.textContent==='Receptkälla'){a.className='recipe-source-link';a.textContent='Källa ↗';a.addEventListener('click',e=>{e.preventDefault();showRecipeSources(id)});}
  }
 };
 let weekPanelOpen=false;
@@ -43,4 +43,10 @@ async function previewLunches(){
  await loadReadyFood();
  const rows=lunchProposal(readyFood,menuWeek,localToday());
  openDialog(dialogHeader('Lunchförslag från kylen')+`<p class="note">Förslag, inte en sparad plan. Kontrollera hållbarheten. Ingenting räknas av förrän ni markerar att maten är uppäten.</p>${rows.length?rows.map(row=>`<div class="lunch-proposal-day"><b>${h(C.date(row.day).toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'short'}))}</b><div class="lunch-proposal-people">${row.people.map(p=>`<div class="person-${p.owner.toLowerCase()}"><b>${p.owner}</b><span>${p.food?h(p.food.title):'Välj rester efter en middag'}</span>${p.food?'<small>1 matlåda · finns i kylen</small>':''}</div>`).join('')}</div></div>`).join(''):'<p>Inga vardagar kvar i den valda veckan. Välj nästa vecka.</p>'}<p class="note">Frysta matlådor är reserv. Flytta dem till Kyl när ni vill ta med dem i förslaget.</p>`);
+}
+
+function showRecipeSources(id){
+ const r=allRecipes.find(r=>r.id===id);if(!r)return;
+ const urls=[...new Set([r.source_url,...(r.cooking_methods||[]).flatMap(m=>m.source_urls||[])].filter(u=>/^https?:\/\//.test(u||'')))];
+ openDialog(dialogHeader('Receptkällor')+urls.map(url=>`<p><a href="${h(url)}" target="_blank" rel="noopener">${h(new URL(url).hostname)} ↗</a></p>`).join(''));
 }

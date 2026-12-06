@@ -1,0 +1,3 @@
+const assert=require('node:assert/strict'),D=require('../recipe-directions');
+const r={steps_short:['old short'],steps_detailed:['old detailed']},air={steps_short:['air short'],steps_detailed:['air detailed']},oven={steps_short:['oven short'],steps_detailed:['oven detailed']};
+assert.deepEqual(D.steps(r,air,'short'),['air short']);assert.deepEqual(D.steps(r,air,'detailed'),['air detailed']);assert.deepEqual(D.steps(r,oven,'detailed'),['oven detailed']);assert.deepEqual(D.steps(r,{},'short'),['old short']);assert.deepEqual(D.steps(r,undefined,'detailed'),['old detailed']);assert.deepEqual(D.steps({},undefined,'short'),[]);console.log('PASS: selected method owns both instruction modes, legacy single-method fallback and empty recipes');
