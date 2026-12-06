@@ -2,7 +2,7 @@
 let modeLoading=false;
 let foodDemo=localStorage.getItem('matplan_food_mode')!=='real';
 const foodTables=new Set(['recipes','shopping_list','pantry','receipts','cooking_runs','ready_food','week_needs','recipe_preferences']);
-const foodActions=new Set(['finish_cooking','change_ready_food','sync_week_shopping','create_recipe_batch','add_ready_food']);
+const foodActions=new Set(['finish_cooking','finish_cooking_batch','change_ready_food','sync_week_shopping','create_recipe_batch','add_ready_food']);
 const exampleStore=MatplanDemo.createStore(localStorage);
 const serverClientFactory=makeClient;
 let checkedPublishedMenu=false;

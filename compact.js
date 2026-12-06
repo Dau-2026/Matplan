@@ -47,6 +47,6 @@ async function previewLunches(){
 
 function showRecipeSources(id){
  const r=allRecipes.find(r=>r.id===id);if(!r)return;
- const urls=[...new Set([r.source_url,...(r.cooking_methods||[]).flatMap(m=>m.source_urls||[])].filter(u=>/^https?:\/\//.test(u||'')))];
+ const urls=[...new Set([r.source_url,...(r.cooking_methods||[]).flatMap(m=>[...(m.source_urls||[]),m.appliance_manual_url].filter(Boolean))].filter(u=>/^https?:\/\//.test(u||'')))];
  openDialog(dialogHeader('Receptkällor')+urls.map(url=>`<p><a href="${h(url)}" target="_blank" rel="noopener">${h(new URL(url).hostname)} ↗</a></p>`).join(''));
 }
