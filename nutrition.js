@@ -6,5 +6,5 @@
  const api={basis,view};root.RecipeNutrition=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
 if(typeof document!=='undefined'){
- window.nutritionCard=function(recipe){const v=RecipeNutrition.view(recipe,foodDemo);if(!v.valid)return `<div class="macro-strip"><small>${h(v.label)}</small></div>`;const n=v.values;return `<div class="macro-strip nutrition-summary"><small>${h(v.label)}</small><b>≈ ${h(n.kcal)} kcal</b><span>Protein ${h(n.protein)} g · Fett ${h(n.fat)} g · Kolhydrater ${h(n.carbs)} g</span><details><summary>Beräkning & antaganden</summary>${v.notes.map(note=>`<p>${h(note)}</p>`).join('')}<p>Källor: ${v.sources.map(s=>`<a href="${h(s.url)}" target="_blank" rel="noopener">${h(s.name)}</a>`).join(' · ')}</p></details></div>`;}
+ window.nutritionCard=function(recipe){const v=RecipeNutrition.view(recipe,foodDemo);if(!v.valid)return `<div class="macro-strip"><small>${h(v.label)}</small></div>`;const n=v.values;return `<div class="macro-strip nutrition-summary"><small>${h(v.label)}</small><b>≈ ${h(n.kcal)} kcal</b><span>Protein ${h(n.protein)} g · Fett ${h(n.fat)} g · Kolhydrater ${h(n.carbs)} g</span></div>`;}
 }
