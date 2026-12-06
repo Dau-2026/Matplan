@@ -94,3 +94,6 @@ Recorded savings: the expense dashboard sums only explicitly negative lines clas
 
 
 First real menu: authenticated startup checks whether a non-demo active recipe exists. Once per device, its first availability switches food views from local examples to real data, leaving the examples intact. After this transition, an explicit choice to use examples survives reopening. Initial weekly view selects the next planned week when the current one is empty; it does not overwrite later manual week navigation. Menu contents and household calendar entries remain in protected Supabase tables, not in this repository.
+
+
+Meal order: active recipe cards and home suggestions are sorted by explicit planned date, with undated recipes last and deterministic title/ID tie breaking. Equal creation timestamps from a batch insert never determine meal order. Home suggestions show the saved date rather than telling the household to choose a date again.
