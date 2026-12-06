@@ -91,3 +91,6 @@ Expenses: explicit JSON receipt lines feed `expenses.js`; receipt totals remain 
 
 
 Recorded savings: the expense dashboard sums only explicitly negative lines classified as `Rabatt`, separately from receipt totals and product drilldowns. Returns or lower prices without a discount line are not inferred as savings. Clicking the savings tile opens the discount rows within the selected period/store. The line editor explains not to subtract discounts twice; new local examples include a separate member discount while preserving the original receipt totals.
+
+
+First real menu: authenticated startup checks whether a non-demo active recipe exists. Once per device, its first availability switches food views from local examples to real data, leaving the examples intact. After this transition, an explicit choice to use examples survives reopening. Initial weekly view selects the next planned week when the current one is empty; it does not overwrite later manual week navigation. Menu contents and household calendar entries remain in protected Supabase tables, not in this repository.

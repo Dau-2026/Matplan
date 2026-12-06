@@ -5,6 +5,18 @@ const foodTables=new Set(['recipes','shopping_list','pantry','receipts','cooking
 const foodActions=new Set(['finish_cooking','change_ready_food','sync_week_shopping','create_recipe_batch']);
 const exampleStore=MatplanDemo.createStore(localStorage);
 const serverClientFactory=makeClient;
+let checkedPublishedMenu=false;
+async function openPublishedMenu(){
+ if(checkedPublishedMenu)return;
+ checkedPublishedMenu=true;
+ if(localStorage.getItem('matplan_real_menu_seen_v1'))return;
+ const result=await serverClientFactory().from('recipes').select('id').eq('is_demo',false).eq('archived',false).limit(1);
+ if(result.error){checkedPublishedMenu=false;return;}
+ if(!result.data?.length)return;
+ localStorage.setItem('matplan_real_menu_seen_v1','1');
+ foodDemo=false;localStorage.setItem('matplan_food_mode','real');modeNotice();
+}
+
 let dataClient;
 makeClient=function(){if(!dataClient){const server=serverClientFactory();dataClient=new Proxy(server,{get(target,key){
  if(key==='from')return table=>{if(foodTables.has(table)&&foodDemo)return exampleStore.from(table);const builder=target.from(table);if(!foodTables.has(table))return builder;return new Proxy(builder,{get(query,method){const fn=query[method];if(typeof fn!=='function')return fn;return(...args)=>{const result=fn.apply(query,args);return ['select','update','delete'].includes(method)?result.eq('is_demo',false):result;};}});};
