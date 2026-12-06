@@ -1,8 +1,8 @@
 /* Clear separation between household data and local food examples. */
 let modeLoading=false;
 let foodDemo=localStorage.getItem('matplan_food_mode')!=='real';
-const foodTables=new Set(['recipes','shopping_list','pantry','receipts','cooking_runs','ready_food']);
-const foodActions=new Set(['finish_cooking','change_ready_food']);
+const foodTables=new Set(['recipes','shopping_list','pantry','receipts','cooking_runs','ready_food','week_needs']);
+const foodActions=new Set(['finish_cooking','change_ready_food','sync_week_shopping']);
 const exampleStore=MatplanDemo.createStore(localStorage);
 const serverClientFactory=makeClient;
 let dataClient;
@@ -14,7 +14,7 @@ makeClient=function(){if(!dataClient){const server=serverClientFactory();dataCli
 db=makeClient();
 function modeNotice(){const el=document.getElementById('food-mode-notice');if(!el)return;el.dataset.loading=String(modeLoading);el.innerHTML=`<div><b>${foodDemo?'🧪 20 exempelvaror':'🧺 Egna varor'}</b><small>${foodDemo?'Exempel på den här enheten. Kalender och foton är riktiga.':'Här sparas era riktiga mat- och inköpsuppgifter.'}</small></div><button class="btn-ghost" onclick="chooseFoodMode()" ${modeLoading?'disabled':''}>${foodDemo?'Byt läge':'Prova exempel'}</button>`;document.body.dataset.foodMode=foodDemo?'demo':'real';}
 function chooseFoodMode(){openDialog(dialogHeader('Mat & inköp')+`<p>Kalender, fotografier och kalenderfärger är alltid era riktiga uppgifter.</p><div class="mode-choice"><button class="btn full-width" onclick="setFoodMode(true)">🧪 Prova med 20 exempelvaror</button><p class="note">Bocka av, ändra recept, prova matlådor och kvitton. Det påverkar inte riktiga inköp eller matens historik. Exemplen sparas bara på den här enheten.</p><button class="btn-sky full-width" onclick="setFoodMode(false)">🧺 Visa egna varor</button><p class="note">Här visas bara riktiga matuppgifter. Era provrecept förs inte över.</p><button class="btn-ghost full-width" onclick="resetExamples()">Börja om med exemplen</button></div>`);}
-function clearFoodView(){allRecipes=[];shoppingItems=[];pantryItems=[];readyFood=[];cookingRuns=[];recipeViewState={};for(const id of ['recipes-container','shopping-container','pantry-container','receipts-container','ready-food-container','standard-chips']){const el=document.getElementById(id);if(el)el.replaceChildren();}document.getElementById('month-total').textContent='—';renderToday();}
+function clearFoodView(){allRecipes=[];shoppingItems=[];pantryItems=[];readyFood=[];cookingRuns=[];recipeViewState={};weekNeeds=[];for(const id of ['recipes-container','shopping-container','pantry-container','receipts-container','ready-food-container','standard-chips','week-plan']){const el=document.getElementById(id);if(el)el.replaceChildren();}document.getElementById('month-total').textContent='—';renderToday();}
 async function setFoodMode(enabled){if(modeLoading)return;modeLoading=true;foodDemo=enabled;localStorage.setItem('matplan_food_mode',enabled?'demo':'real');clearFoodView();closeEditor();modeNotice();try{await loadAllData();}finally{modeLoading=false;modeNotice();}toast(enabled?'Provläget är öppet. Kalendern är fortfarande er riktiga.':'Nu visas egna matuppgifter.');}
 async function resetExamples(){if(modeLoading)return;exampleStore.reset();await setFoodMode(true);toast('20 exempelvaror och två provrecept är återställda.');}
 
@@ -71,4 +71,3 @@ function setupExperience(){
  improveDiscoveries();refreshThemeStatus();
  setInterval(()=>{if(unlocked&&renderedDiscoveryDate!==localToday()){renderToday();if(!previewSeason)applyTheme('auto');}},60000);
 }
-setupWorkflow();setupPortraits();setupUsability();setupExperience();init();
