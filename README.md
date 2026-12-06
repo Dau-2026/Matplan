@@ -105,3 +105,6 @@ Nutrition: `nutrition.js` displays per-portion estimates directly on recipe card
 
 
 Recipe clarity: the portion count is shown in its single editable control; the shopping button and recipe intro no longer repeat the same count/base count. Method tabs show method names; the time remains in the card badge. Optional method provenance/image notes live under `Om receptet & bilden`. The real teriyaki recipe now has separate concise and genuinely detailed procedures; household-specific recipes and dietary preferences remain private database data.
+
+
+Advance preparation: optional `cooking_methods[].preparation` appears as a readable photo overlay before the recipe is expanded, and beside home suggestions when that recipe is featured. It does not create an extra standalone card. `detailed_by_default` lets recipes requiring more guidance open directly in their detailed instruction mode while preserving a short-mode toggle. Photo-source controls remain separate and readable on narrow screens.
