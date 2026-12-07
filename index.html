@@ -362,7 +362,7 @@
     ul, ol { padding-left: 18px; margin: 6px 0 10px; font-size: 13.5px; line-height: 1.5; }
     li { margin-bottom: 4px; }
   </style>
-  <link rel="stylesheet" href="app.css?v=33">
+  <link rel="stylesheet" href="app.css?v=34">
 </head>
 <body>
 
@@ -492,9 +492,10 @@
     <!-- TAB 4: KVITTON -->
     <section id="tab-kvitton" class="tab-content">
       <div class="eyebrow">KOLL PÅ LÄGET</div>
-      <h2 class="page-heading">Kvitton & månad</h2>
-      <p class="page-sub">Enkel överblick över vad maten kostat denna månad.</p>
+      <h2 class="page-heading">Utgifter & överblick</h2>
+      <p class="page-sub">Utforska registrerade inköp. Välj period, butik eller en produkt.</p>
 
+      <details id="receipt-register"><summary>🧾 Kvitton & registrering</summary>
       <div class="colored-box box-mint" style="display:flex; justify-content:space-between; align-items:center;">
         <div>
           <div class="eyebrow">DENNA MÅNAD</div>
@@ -504,6 +505,7 @@
       </div>
       <button class="btn-sky full-width" onclick="openReceiptImport()">📄 Importera kvittotext</button>
       <div id="receipts-container"></div>
+      </details>
     </section>
 
     <!-- TAB 5: MER -->
@@ -1169,21 +1171,21 @@
   <script src="calendar.js?v=22"></script>
   <script src="recipe-directions.js?v=22"></script>
   <script src="app.js?v=23"></script>
-  <script src="ux.js?v=22"></script>
+  <script src="ux.js?v=34"></script>
   <script src="planning.js?v=15"></script>
   <script src="nutrition.js?v=23"></script>
   <script src="demo-store.js?v=31"></script>
   <script src="daily-lines.js?v=10"></script>
   <script src="receipts.js?v=10"></script>
-  <script src="experience.js?v=31"></script>
+  <script src="experience.js?v=34"></script>
   <script src="weekly-ui.js?v=14"></script>
   <script src="preferences.js?v=19"></script>
   <script src="compact.js?v=23"></script>
-  <script src="expenses.js?v=33"></script>
+  <script src="expenses.js?v=34"></script>
   <script src="household-exports.js?v=32"></script>
   <script src="receipt-import.js?v=33"></script>
   <script src="season-effects.js?v=12"></script>
-  <script src="quick-help.js?v=33"></script>
+  <script src="quick-help.js?v=34"></script>
   <script src="ready-food-transfer.js?v=26"></script>
   <script src="pantry-status.js?v=32"></script>
   <script>setupQuickHelp();setupWorkflow();setupPortraits();setupUsability();setupExperience();setupPreferences();setupSeasonEffects();init();</script>

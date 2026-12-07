@@ -72,7 +72,7 @@ const shoppingBeforeExperience=loadShopping;
 loadShopping=async function(){await shoppingBeforeExperience();document.getElementById('standard-section').hidden=!shoppingItems.some(i=>i.is_standard&&!i.archived);};
 function showRecipeImageInfo(id){const r=allRecipes.find(r=>r.id===id);if(!r)return;openDialog(dialogHeader(isIllustration(r)?'Om AI-bilden':'Om receptbilden')+(isIllustration(r)?'<p>Bilden är skapad med AI för att visa idén med provreceptet. Den är inte ett foto av en provlagad rätt.</p><p>Det här exemplet saknar en verifierad ursprungskälla. Till en godkänd meny väljer vi först recept och kontrollerar källan.</p>':`<p>Bild och recept hänvisar till samma källa.</p><a href="${h(/^https?:\/\//.test(r.source_url||'')?r.source_url:'#')}" target="_blank" rel="noopener">Öppna receptkällan</a>`));}
 const receiptBeforeExperience=loadReceipts;
-loadReceipts=async function(){await receiptBeforeExperience();const heading=document.querySelector('#tab-kvitton .page-heading');heading.textContent=foodDemo?'Prova kvitton':'Kvitton & månad';};
+loadReceipts=async function(){await receiptBeforeExperience();const heading=document.querySelector('#tab-kvitton .page-heading');heading.textContent=foodDemo?'Prova utgiftsöversikten':'Utgifter & överblick';};
 const loadBeforeExperience=loadAllData;
 loadAllData=async function(){await loadBeforeExperience();modeNotice();if(!previewSeason){appSettings.season_theme='auto';applyTheme('auto');}refreshThemeStatus();};
 function setupExperience(){
