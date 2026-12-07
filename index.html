@@ -362,7 +362,7 @@
     ul, ol { padding-left: 18px; margin: 6px 0 10px; font-size: 13.5px; line-height: 1.5; }
     li { margin-bottom: 4px; }
   </style>
-  <link rel="stylesheet" href="app.css?v=27">
+  <link rel="stylesheet" href="app.css?v=30">
 </head>
 <body>
 
@@ -485,6 +485,7 @@
         </div>
       </div>
 
+      <details class="household-exports"><summary>📥 Exportera Hemma</summary><div class="expense-periods"><button class="btn-ghost" onclick="downloadHousehold('pantry')">🧺 Varor till Excel (CSV)</button><button class="btn-ghost" onclick="downloadHousehold('ready')">🍱 Matlådor till Excel (CSV)</button></div><p class="note">Hämtar senaste registrerade uppgifter. En ögonblicksbild, inte en fil för återställning. Okända mängder förblir okända.</p></details>
       <div id="pantry-container"></div>
     </section>
 
@@ -1177,9 +1178,10 @@
   <script src="weekly-ui.js?v=14"></script>
   <script src="preferences.js?v=19"></script>
   <script src="compact.js?v=23"></script>
-  <script src="expenses.js?v=29"></script>
+  <script src="expenses.js?v=30"></script>
+  <script src="household-exports.js?v=30"></script>
   <script src="season-effects.js?v=12"></script>
-  <script src="quick-help.js?v=26"></script>
+  <script src="quick-help.js?v=30"></script>
   <script src="ready-food-transfer.js?v=26"></script>
   <script>setupQuickHelp();setupWorkflow();setupPortraits();setupUsability();setupExperience();setupPreferences();setupSeasonEffects();init();</script>
 </body>
