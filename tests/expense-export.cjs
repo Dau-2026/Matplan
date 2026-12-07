@@ -4,7 +4,7 @@ const receipts=[{receipt_date:'2026-12-01',store:'=unsafe',total_amount:100,line
 const opts={from:'2026-12-01',to:'2026-12-31'};
 const summary=E.exportTable(receipts,opts);assert.equal(summary.length,3);assert.equal(summary[1][4],50);assert.equal(summary[2][6],'Varurader saknas');
 const rows=E.exportTable(receipts,opts,'lines');assert.equal(rows.length,3);assert.equal(rows[2][4],-10);
-const csv=E.csv(rows);assert.ok(csv.startsWith('\uFEFF'));assert.ok(csv.includes('"\'=unsafe"'));assert.ok(csv.includes('"Mjölk; ""eko"""'));assert.ok(csv.includes(';-10\r\n'));assert.ok(E.csv([[1.25]]).includes('1,25'));
+const csv=E.csv(rows);assert.ok(csv.startsWith('\uFEFF'));assert.ok(csv.includes('"\'=unsafe"'));assert.ok(csv.includes('"Mjölk; ""eko"""'));assert.ok(csv.includes(';-10;'));assert.ok(E.csv([[1.25]]).includes('1,25'));
 assert.equal(E.exportTable(receipts,{...opts,product:'mjölk; "eko"'},'lines').length,2);assert.equal(E.exportTable(receipts,{...opts,store:'Lidl'},'lines').length,1);assert.equal(E.exportTable(receipts,{...opts,category:'Mejeri'})[1][2],100);
 for(const value of ['+SUM(A1)','-cmd','@x','  =x','\ttext'])assert.ok(E.csv([[value]]).startsWith('\uFEFF"\''));
 console.log('PASS: Excel CSV escaping, formula safety, numeric discounts, evidence gaps and export filters');
