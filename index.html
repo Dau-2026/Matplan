@@ -362,7 +362,7 @@
     ul, ol { padding-left: 18px; margin: 6px 0 10px; font-size: 13.5px; line-height: 1.5; }
     li { margin-bottom: 4px; }
   </style>
-  <link rel="stylesheet" href="app.css?v=37">
+  <link rel="stylesheet" href="app.css?v=38">
 </head>
 <body>
 
@@ -381,7 +381,7 @@
       </div>
 
       <div class="eyebrow" style="text-align:left;">GEMENSAM HUSHÅLLSKOD</div>
-      <input type="password" id="pin-input" class="pin-input" maxlength="128" autocomplete="current-password" placeholder="Klistra in hushållskoden" style="font-size:16px;letter-spacing:1px;" />
+      <input type="password" id="pin-input" name="password" class="pin-input" maxlength="128" autocomplete="current-password" placeholder="Klistra in hushållskoden" style="font-size:16px;letter-spacing:1px;" />
       <button class="btn" style="width: 100%; padding: 13px;" onclick="checkPin()">🔓 Öppna vårt kök</button>
       <p id="pin-error" style="color: var(--coral); font-size: 12.5px; margin-top: 10px; display: none; font-weight: 700;">Fel kod, försök igen!</p>
     </div>
@@ -661,14 +661,15 @@
         const { data: settings } = await runQuery(db.from("app_settings").select("id,season_theme").eq("id", 1).single());
         appSettings = settings;
         applyTheme(appSettings.season_theme);
-        await loadAllData();
+        // Keep a validated code even if a later data request temporarily fails.
         localStorage.setItem("matplan_family_code", code);
+        await loadAllData();
         unlocked = true;
         document.getElementById("pin-screen").style.display = "none";
         document.getElementById("pin-input").value = "";
         return true;
       } catch (error) {
-        if (saved) localStorage.removeItem("matplan_family_code");
+        // A network/data failure must not erase the saved household code.
         familyCode = "";
         db = makeClient();
         errorEl.textContent = "Köket kunde inte öppnas. Kontrollera hushållskoden och anslutningen.";
@@ -1170,7 +1171,7 @@
   </script>
   <script src="calendar.js?v=22"></script>
   <script src="recipe-directions.js?v=22"></script>
-  <script src="app.js?v=23"></script>
+  <script src="app.js?v=38"></script>
   <script src="ux.js?v=34"></script>
   <script src="planning.js?v=15"></script>
   <script src="nutrition.js?v=23"></script>
@@ -1185,10 +1186,11 @@
   <script src="household-exports.js?v=32"></script>
   <script src="receipt-import.js?v=33"></script>
   <script src="season-effects.js?v=12"></script>
-  <script src="quick-help.js?v=36"></script>
+  <script src="quick-help.js?v=38"></script>
   <script src="ready-food-transfer.js?v=26"></script>
   <script src="pantry-status.js?v=37"></script>
   <script src="analysis-view.js?v=36"></script>
+  <script src="undo-action.js?v=38"></script>
   <script>setupQuickHelp();setupWorkflow();setupPortraits();setupUsability();setupExperience();setupPreferences();setupSeasonEffects();init();</script>
 </body>
 </html>
