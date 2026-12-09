@@ -380,9 +380,14 @@
         <button type="button" class="who-btn" id="who-patrik" onclick="selectUser('Patrik')">🧑🏻 Patrik</button>
       </div>
 
-      <div class="eyebrow" style="text-align:left;">GEMENSAM HUSHÅLLSKOD</div>
+      <form id="kitchen-login-form" onsubmit="event.preventDefault(); checkPin(); return false;" autocomplete="on">
+      <label for="login-username" class="login-username-label">Konto</label>
+      <input id="login-username" name="username" type="text" autocomplete="username" value="Vår vardag" autocapitalize="none" spellcheck="false" style="font-size:16px;margin-bottom:8px;" />
+      <label for="pin-input" class="eyebrow" style="text-align:left;">GEMENSAM HUSHÅLLSKOD</label>
       <input type="password" id="pin-input" name="password" class="pin-input" maxlength="128" autocomplete="current-password" placeholder="Klistra in hushållskoden" style="font-size:16px;letter-spacing:1px;" />
-      <button class="btn" style="width: 100%; padding: 13px;" onclick="checkPin()">🔓 Öppna vårt kök</button>
+      <button class="btn" style="width: 100%; padding: 13px;" type="submit">🔓 Öppna vårt kök</button>
+      </form>
+      <p class="note">Inloggningen sparas på den här enheten tills du väljer Logga ut eller rensar webbplatsdata.</p>
       <p id="pin-error" style="color: var(--coral); font-size: 12.5px; margin-top: 10px; display: none; font-weight: 700;">Fel kod, försök igen!</p>
     </div>
   </div>
@@ -542,7 +547,7 @@
   <script>
     const SUPABASE_URL = "https://nbzueqmfjwjgeoixrvqz.supabase.co";
     const SUPABASE_KEY = "sb_publishable_VRbue7MGI5KXwg3qaMqYSg_NGyBC_WY";
-    let familyCode = localStorage.getItem("matplan_family_code") || "";
+    let familyCode = savedKitchenCode();
     let sharedClient;
     function makeClient() {
       if (!sharedClient) sharedClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
@@ -590,7 +595,8 @@
     function lockKitchen() {
       unlocked = false;
       familyCode = "";
-      localStorage.removeItem("matplan_family_code");
+      try { localStorage.removeItem("matplan_family_code"); } catch {}
+      document.cookie = "matplan_remembered_code=; Max-Age=0; Path=" + loginCookiePath() + "; SameSite=Strict; Secure";
       localStorage.removeItem("matplan_unlocked");
       db = makeClient();
       ["recipes-container", "shopping-container", "pantry-container", "receipts-container", "standard-chips"].forEach(id => document.getElementById(id).replaceChildren());
@@ -642,50 +648,75 @@
       selectUser(selectedUser);
       applyTheme("auto");
       localStorage.removeItem("matplan_unlocked");
-      document.getElementById("pin-input").addEventListener("keydown", event => {
-        if (event.key === "Enter") checkPin();
-      });
+
       if (isReadOnly) {
         document.getElementById("readonly-bar").style.display = "block";
         document.querySelectorAll(".edit-only").forEach(el => el.style.display = "none");
       }
+      updateLoginRetry();
       if (familyCode) await openKitchen(familyCode, true);
     }
 
-    async function openKitchen(code, saved = false) {
-      familyCode = code;
-      db = makeClient();
-      const errorEl = document.getElementById("pin-error");
-      errorEl.style.display = "none";
-      try {
-        const { data: settings } = await runQuery(db.from("app_settings").select("id,season_theme").eq("id", 1).single());
-        appSettings = settings;
-        applyTheme(appSettings.season_theme);
-        // Keep a validated code even if a later data request temporarily fails.
-        localStorage.setItem("matplan_family_code", code);
-        await loadAllData();
-        unlocked = true;
-        document.getElementById("pin-screen").style.display = "none";
-        document.getElementById("pin-input").value = "";
-        return true;
-      } catch (error) {
-        // A network/data failure must not erase the saved household code.
-        familyCode = "";
-        db = makeClient();
-        errorEl.textContent = "Köket kunde inte öppnas. Kontrollera hushållskoden och anslutningen.";
-        errorEl.style.display = "block";
-        setSync("Låst");
-        return false;
-      }
+    let kitchenOpening = null;
+    function loginCookiePath() { return new URL(".", location.href).pathname; }
+    function savedKitchenCode() {
+      try { const code = (localStorage.getItem("matplan_family_code") || "").trim(); if (code) return code; } catch {}
+      try { const entry = document.cookie.split("; ").find(x => x.startsWith("matplan_remembered_code=")); return entry ? decodeURIComponent(entry.slice(entry.indexOf("=")+1)) : ""; } catch { return ""; }
     }
-
-    async function checkPin() {
+    function rememberKitchenCode(code) {
+      try { localStorage.setItem("matplan_family_code", code); } catch {}
+      // Same-origin fallback; never put the code in URLs, analytics or logs.
+      document.cookie = "matplan_remembered_code=" + encodeURIComponent(code) + "; Max-Age=15552000; Path=" + loginCookiePath() + "; SameSite=Strict; Secure";
+      return savedKitchenCode() === code;
+    }
+    function updateLoginRetry() {
+      let button = document.getElementById("retry-saved-login");
+      if (!button) {
+        button = document.createElement("button"); button.id = "retry-saved-login";
+        button.className = "btn-ghost"; button.type = "button";
+        button.textContent = "↻ Försök med sparad kod";
+        button.onclick = () => openKitchen(savedKitchenCode(), true);
+        document.getElementById("pin-error").after(button);
+      }
+      button.hidden = !savedKitchenCode(); button.disabled = !!kitchenOpening;
+    }
+    async function openKitchen(code, saved = false) {
+      if (kitchenOpening) return kitchenOpening;
+      code = String(code || "").trim();
+      const errorEl = document.getElementById("pin-error");
+      if (!code) {
+        errorEl.textContent = "Klistra in hushållskoden eller försök med den sparade koden.";
+        errorEl.style.display = "block"; updateLoginRetry(); return false;
+      }
       const button = document.querySelector("#pin-screen .btn");
       button.disabled = true;
-      try {
-        const code = document.getElementById("pin-input").value.trim();
-        await openKitchen(code);
-      } finally { button.disabled = false; }
+      const task = async () => {
+        familyCode = code; db = makeClient(); errorEl.style.display = "none";
+        try {
+          const { data: settings } = await runQuery(db.from("app_settings").select("id,season_theme").eq("id", 1).single());
+          appSettings = settings; applyTheme(appSettings.season_theme);
+          let remembered = false;
+          try { remembered = rememberKitchenCode(code); } catch {}
+          await loadAllData(); unlocked = true;
+          document.getElementById("pin-screen").style.display = "none";
+          document.getElementById("pin-input").value = "";
+          if (!remembered) toast("Inloggad, men den här webbläsaren kunde inte spara koden.");
+          return true;
+        } catch (error) {
+          // Keep the validated code in memory and storage for a retry; never erase it on load failure.
+          errorEl.textContent = savedKitchenCode()
+            ? "Köket kunde inte öppnas. Koden finns kvar på den här enheten. Tryck Försök med sparad kod."
+            : "Köket kunde inte öppnas. Kontrollera hushållskoden och anslutningen.";
+          errorEl.style.display = "block"; setSync("Kunde inte öppna"); return false;
+        }
+      };
+      kitchenOpening = task(); updateLoginRetry();
+      try { return await kitchenOpening; }
+      finally { kitchenOpening = null; button.disabled = false; updateLoginRetry(); }
+    }
+    async function checkPin() {
+      if (kitchenOpening) return kitchenOpening;
+      return openKitchen(document.getElementById("pin-input").value);
     }
 
     function applyTheme(theme) {
