@@ -3,7 +3,8 @@
  const nativeFetch=window.fetch.bind(window);
  let client;try{client=localStorage.getItem('matplan_undo_client');if(!client){client=crypto.randomUUID();localStorage.setItem('matplan_undo_client',client)}}catch{client=crypto.randomUUID()}
  let latest=null,loading=false;
- const labels={recipes:'Recept',pantry:'Hemma',ready_food:'Matlådor',finish_cooking_batch:'Tillagat',finish_cooking:'Tillagat',change_ready_food:'Matlåda',move_ready_food:'Flytt av matlådor',add_ready_food:'Tillagd matlåda'};
+ // Header values must be ASCII. Swedish display labels are resolved on the server.
+ const labels={recipes:'recipe',pantry:'pantry',ready_food:'ready_food',finish_cooking_batch:'cooking',finish_cooking:'cooking',change_ready_food:'ready_food',move_ready_food:'move_ready_food',add_ready_food:'add_ready_food'};
  window.fetch=async function(input,options={}){
   const url=typeof input==='string'?input:input.url;
   if(!url.startsWith(SUPABASE_URL+'/rest/v1/'))return nativeFetch(input,options);
