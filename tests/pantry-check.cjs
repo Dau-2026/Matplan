@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),P=require('../pantry-check.js');
+const rows=[{id:'a',name:'Ägg',location:'Kyl',amount:'6 st',quantity:6,unit:'st',needs_check:true},{id:'b',name:'Keso',location:'Kyl',is_opened:true,quantity:null},{id:'c',name:'Noll',location:'Kyl',quantity:0},{id:'d',name:'Arkiv',location:'Kyl',archived:true},{id:'e',name:'Okänd',location:null},{id:'f',name:'Bacon',location:'Frys'}],before=JSON.stringify(rows);
+assert.deepEqual(P.queue(rows,'Kyl'),['b','a']);assert.deepEqual(P.queue(rows,'none'),['e']);assert.deepEqual(P.queue(rows,'Kyl',{b:1}),['a']);assert.equal(JSON.stringify(rows),before);
+assert.deepEqual(P.patch('finns',rows[0],null,'t'),{updated_at:'t',needs_check:false});
+assert.deepEqual(P.patch('lite',rows[0],null,'t'),{updated_at:'t',amount:'Lite kvar',quantity:null,unit:null,needs_check:false});
+assert.deepEqual(P.patch('slut',rows[4],'Kyl','t'),{updated_at:'t',archived:true});
+assert.deepEqual(P.patch('finns',rows[4],'Kyl','t'),{updated_at:'t',location:'Kyl',needs_check:false});assert.throws(()=>P.patch('x',rows[0]));
+assert.deepEqual(P.revert(rows[0],P.patch('lite',rows[0],null,'t'),'u'),{updated_at:'u',amount:'6 st',quantity:6,unit:'st',needs_check:true});
+const now=Date.now();assert.deepEqual(P.recent({a:now-1e3,b:now-4*864e5,c:'x',d:now+1e6},now),{a:now-1e3});
+console.log('PASS: shelf queue, three answers, no invented amounts, archive instead of delete, exact undo, resumable marks');
